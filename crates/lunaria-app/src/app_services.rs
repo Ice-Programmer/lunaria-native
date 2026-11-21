@@ -1,20 +1,15 @@
 use std::{fmt::Display, future::Future, sync::Arc};
 
-use gpui_kit::{App, Context, Global, Window};
+use gpui_kit::{App, Context, Global};
 use lunaria_core::project::ProjectService;
-use lunaria_core::settings::language::service::LanguageService;
-use lunaria_core::settings::shortcuts::service::ShortcutService;
 use lunaria_database::DatabaseManager;
 use lunaria_database::project::Repository as ProjectRepository;
-use lunaria_database::settings::repository::language::Repository as LanguageRepository;
-use lunaria_database::settings::repository::shortcuts::Repository as ShortcutRepository;
 use lunaria_di::{Backend, BuildService, RepositoryResolver, SourceKind, resolve_repository};
 use tokio::runtime::Handle;
 
 #[derive(Clone)]
 pub struct AppServices {
     pub project_service: Arc<ProjectService>,
-    pub shortcut_service: Arc<ShortcutService>,
     pub runtime: Handle,
     backend: Backend,
     source_kinds: SourceKind,
@@ -45,12 +40,9 @@ impl AppServices {
         let project_service = Arc::new(ProjectService::new(Arc::new(ProjectRepository::new(
             databases.clone(),
         ))));
-        let shortcut_service =
-            ShortcutService::new(ShortcutRepository::new(databases.clone())).await;
 
         Self {
             project_service,
-            shortcut_service,
             runtime,
             backend: databases,
             // currently fixed Local
@@ -84,23 +76,22 @@ impl AppServices {
     pub fn run_future<V, R, E>(
         cx: &mut Context<V>,
         task: impl Future<Output = Result<R, E>> + Send + 'static,
-        on_result: impl FnOnce(&mut V, Result<R, String>, &mut Window, &mut Context<V>) + 'static,
+        on_result: impl FnOnce(&mut V, Result<R, String>, &mut Context<V>) + 'static,
     ) where
         V: 'static,
         R: Send + 'static,
         E: Display + Send + 'static,
     {
         let handle = cx.global::<Self>().runtime.spawn(task);
+        let vm = cx.entity();
 
-        cx.spawn(async move |vm, cx| {
+        cx.spawn(async move |_, cx| {
             let result = match handle.await {
                 Ok(result) => result.map_err(|error| format!("{error:#}")),
                 Err(error) => Err(format!("Task execution failed: {error}")),
             };
 
-            let _ = vm.update_in(cx, |vm, window, cx| {
-                on_result(vm, result, window, cx);
-            });
+            let _ = vm.update(cx, |vm, cx| on_result(vm, result, cx));
         })
         .detach();
     }

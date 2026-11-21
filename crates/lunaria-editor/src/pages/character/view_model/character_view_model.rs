@@ -1,5 +1,5 @@
 use gpui_kit::component::WindowExt;
-use gpui_kit::{Context, Entity, Window};
+use gpui_kit::{Context, Entity};
 use lunaria_app::app_services::AppServices;
 use lunaria_core::character::model::Character;
 use lunaria_core::character::service::CharacterService;
@@ -45,11 +45,14 @@ impl CharacterViewModel {
         AppServices::run_future(
             cx,
             async move { service.list().await },
-            |vm, result, window, cx| {
+            |vm, result, cx| {
                 match result {
                     Ok(characters) => vm.character_list = characters,
                     Err(message) => {
-                        window.push_notification(Notification::error(message), cx);
+                        let entity_id = cx.entity_id();
+                        cx.with_window(entity_id, |window, cx| {
+                            window.push_notification(Notification::error(message), cx);
+                        });
                     }
                 }
 

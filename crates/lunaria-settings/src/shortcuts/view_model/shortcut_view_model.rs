@@ -3,12 +3,16 @@ use crate::shortcuts::i18n::definition_i18n::ShortcutDefinitionI18nExt;
 use gpui_kit::component::button::{Button, ButtonVariants};
 use gpui_kit::component::kbd::Kbd;
 use gpui_kit::component::{ActiveTheme, WindowExt};
-use gpui_kit::{Anchor, Context, Entity, EventEmitter, SharedString, Styled, Subscription, Window};
+use gpui_kit::{
+    Anchor, App, Context, Entity, EventEmitter, SharedString, Styled, Subscription, Window,
+};
 use lunaria_app::app_services::AppServices;
+use lunaria_app::setting::shortcuts::state::ShortcutState;
 use lunaria_app::setting::shortcuts::{bindings, to_keystroke};
 use lunaria_core::settings::shortcuts::model::{
     Shortcut, ShortcutAction, ShortcutCategory, ShortcutItem,
 };
+use lunaria_core::settings::shortcuts::service::ShortcutService;
 use lunaria_ui::components::custom_notification::Notification;
 use lunaria_ui::i18n::keys;
 use lunaria_ui::i18n_text;
@@ -29,7 +33,6 @@ pub struct ShortcutViewModel {
     query: String,
     modified_only: bool,
     loading: bool,
-    saving: bool,
 }
 
 impl EventEmitter<ShortcutEvent> for ShortcutViewModel {}
@@ -147,8 +150,8 @@ impl ShortcutViewModel {
         self.loading
     }
 
-    pub fn is_saving(&self) -> bool {
-        self.saving
+    pub fn is_saving(&self, cx: &App) -> bool {
+        cx.global::<ShortcutState>().saving
     }
 
     pub fn items(&self) -> &[ShortcutItem] {
@@ -171,8 +174,8 @@ impl ShortcutViewModel {
         self.modified_only
     }
 
-    pub fn can_reset_all(&self) -> bool {
-        !self.loading && !self.saving && self.items.iter().any(|item| item.is_modified())
+    pub fn can_reset_all(&self, cx: &App) -> bool {
+        !self.loading && !self.is_saving(cx) && self.items.iter().any(|item| item.is_modified())
     }
 
     pub fn set_query(&mut self, query: &str, cx: &mut Context<Self>) {
@@ -202,64 +205,55 @@ impl ShortcutViewModel {
 
         self.loading = true;
 
-        let this = cx.weak_entity();
-
-        AppServices::run(
+        let service = cx.global::<AppServices>().service::<ShortcutService>();
+        AppServices::run_future(
             cx,
-            |services| async move { services.shortcut_service.list().await },
-            move |result, cx| {
-                this.update(cx, |this, cx| {
-                    this.loading = false;
+            async move { service?.list().await },
+            |this, result, cx| {
+                this.loading = false;
 
-                    match result {
-                        Ok(items) => {
-                            this.items = items;
-                            cx.emit(ShortcutEvent::Changed);
-                        }
-                        Err(error) => cx.emit(ShortcutEvent::Failed(error)),
-                    };
-                })
+                match result {
+                    Ok(items) => {
+                        this.items = items;
+                        cx.emit(ShortcutEvent::Changed);
+                    }
+                    Err(error) => cx.emit(ShortcutEvent::Failed(error)),
+                }
             },
-        )
+        );
     }
 
     pub fn undo_reset_all_shortcuts(&mut self, cx: &mut Context<Self>) {
-        if self.loading || self.saving {
+        if self.loading || self.is_saving(cx) {
             return;
         }
 
-        self.saving = true;
+        let Some(previous) = cx.global::<ShortcutState>().undo_reset.clone() else {
+            cx.emit(ShortcutEvent::UndoFinished { restored: false });
+            return;
+        };
+
+        cx.global_mut::<ShortcutState>().saving = true;
         cx.emit(ShortcutEvent::Changed);
 
-        let keep_alive = cx.entity();
-        let this = cx.weak_entity();
-
-        AppServices::run(
+        let service = cx.global::<AppServices>().service::<ShortcutService>();
+        AppServices::run_future(
             cx,
-            |services| async move {
-                let restored = services.shortcut_service.undo_reset_all().await?;
-                services
-                    .shortcut_service
-                    .list()
-                    .await
-                    .map(|items| (restored, items))
-            },
-            move |result, cx| {
-                this.update(cx, |this, cx| {
-                    let _keep_alive = keep_alive;
-                    this.saving = false;
+            async move { service?.restore(&previous).await },
+            |this, result, cx| {
+                cx.global_mut::<ShortcutState>().saving = false;
 
-                    match result {
-                        Ok((restored, items)) => {
-                            bindings::apply(&items, cx);
-                            this.items = items;
-                            cx.emit(ShortcutEvent::UndoFinished { restored })
-                        }
-                        Err(error) => cx.emit(ShortcutEvent::Failed(error)),
+                match result {
+                    Ok(items) => {
+                        cx.global_mut::<ShortcutState>().undo_reset = None;
+                        bindings::apply(&items, cx);
+                        this.items = items;
+                        cx.emit(ShortcutEvent::UndoFinished { restored: true })
                     }
-                })
+                    Err(error) => cx.emit(ShortcutEvent::Failed(error)),
+                }
             },
-        )
+        );
     }
 
     pub fn save_shortcut(
@@ -269,7 +263,7 @@ impl ShortcutViewModel {
         shortcuts: Vec<Option<Shortcut>>,
         window: &mut Window,
     ) {
-        if self.saving || self.loading {
+        if self.is_saving(cx) || self.loading {
             return;
         }
 
@@ -282,77 +276,57 @@ impl ShortcutViewModel {
         }
 
         let shortcuts: Vec<Shortcut> = shortcuts.into_iter().flatten().collect();
-        self.saving = true;
+        cx.global_mut::<ShortcutState>().saving = true;
 
         cx.emit(ShortcutEvent::Changed);
 
         let window_handle = window.window_handle();
-
-        let keep_alive = cx.entity();
-        let this = cx.weak_entity();
-
-        AppServices::run(
+        let service = cx.global::<AppServices>().service::<ShortcutService>();
+        AppServices::run_future(
             cx,
-            |services| async move {
-                services.shortcut_service.set(action, shortcuts).await?;
-                services.shortcut_service.list().await
-            },
-            move |result, cx| {
-                this.update(cx, |this, cx| {
-                    let _keep_alive = keep_alive;
-                    this.saving = false;
+            async move { service?.set(action, shortcuts).await },
+            move |this, result, cx| {
+                cx.global_mut::<ShortcutState>().saving = false;
 
-                    match result {
-                        Ok(items) => {
-                            bindings::apply(&items, cx);
-                            this.items = items;
-                            cx.emit(ShortcutEvent::Saved);
+                match result {
+                    Ok(items) => {
+                        cx.global_mut::<ShortcutState>().undo_reset = None;
+                        bindings::apply(&items, cx);
+                        this.items = items;
+                        cx.emit(ShortcutEvent::Saved);
 
-                            window_handle.update(cx, |_, window, _| {
-                                window.remove_window();
-                            })
-                        }
-                        Err(error) => {
-                            cx.emit(ShortcutEvent::Failed(error));
-                            Ok(())
-                        }
+                        let _ = window_handle.update(cx, |_, window, _| window.remove_window());
                     }
-                })
+                    Err(error) => cx.emit(ShortcutEvent::Failed(error)),
+                }
             },
         );
     }
 
     pub fn reset_all_shortcuts(&mut self, cx: &mut Context<Self>) {
-        if self.loading || self.saving {
+        if self.loading || self.is_saving(cx) {
             return;
         }
 
-        self.saving = true;
+        cx.global_mut::<ShortcutState>().saving = true;
         cx.emit(ShortcutEvent::Changed);
 
-        let this = cx.weak_entity();
-
-        AppServices::run(
+        let service = cx.global::<AppServices>().service::<ShortcutService>();
+        AppServices::run_future(
             cx,
-            |services| async move {
-                services.shortcut_service.reset_all().await?;
-                services.shortcut_service.list().await
-            },
-            move |result, cx| {
-                this.update(cx, |this, cx| {
-                    this.saving = false;
+            async move { service?.reset_all().await },
+            |this, result, cx| {
+                cx.global_mut::<ShortcutState>().saving = false;
 
-                    match result {
-                        Ok(items) => {
-                            bindings::apply(&items, cx);
-                            this.items = items;
-                            cx.emit(ShortcutEvent::ResetAll);
-                        }
-                        Err(error) => {
-                            cx.emit(ShortcutEvent::Failed(error));
-                        }
+                match result {
+                    Ok((previous, items)) => {
+                        cx.global_mut::<ShortcutState>().undo_reset = Some(previous);
+                        bindings::apply(&items, cx);
+                        this.items = items;
+                        cx.emit(ShortcutEvent::ResetAll);
                     }
-                })
+                    Err(error) => cx.emit(ShortcutEvent::Failed(error)),
+                }
             },
         );
     }

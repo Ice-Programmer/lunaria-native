@@ -276,7 +276,7 @@ impl EditShortcutWindow {
     fn render_footer(&self, cx: &Context<Self>) -> Div {
         let has_error = self.validation(cx).iter().any(Option::is_some);
         let view_model = self.view_model.read(cx);
-        let disabled = has_error || view_model.is_loading() || view_model.is_saving();
+        let disabled = has_error || view_model.is_loading() || view_model.is_saving(cx);
 
         h_flex()
             .w_full()

@@ -14,13 +14,15 @@ use gpui_kit::assets::AllAssets;
 use gpui_kit::*;
 use lunaria_app::app_services::AppServices;
 use lunaria_app::setting::shortcuts::bindings::init_bindings;
+use lunaria_app::setting::shortcuts::state::ShortcutState;
+use lunaria_core::settings::language::service::LanguageService;
+use lunaria_core::settings::shortcuts::service::ShortcutService;
 use lunaria_database::DatabaseManager;
 use lunaria_settings::settings_window;
 use lunaria_ui::ThemeManager;
 use std::path::PathBuf;
 use std::sync::Arc;
 use tokio::runtime::Handle;
-use lunaria_core::settings::language::service::LanguageService;
 
 // get Lunaria app directory
 fn app_data_directory() -> PathBuf {
@@ -50,7 +52,8 @@ async fn main() {
         .await;
 
     let shortcut_items = app_services
-        .shortcut_service
+        .service::<ShortcutService>()
+        .expect("failed to resolve shortcut service")
         .list()
         .await
         .expect("Failed to load shortcut list");
@@ -79,6 +82,7 @@ async fn main() {
         ThemeManager::init(cx).expect("Failed to initialize Lunaria themes");
 
         cx.set_global(app_services);
+        cx.set_global(ShortcutState::default());
 
         // init global shortcut listener
         init_bindings(&shortcut_items, settings_window::open_settings, cx);

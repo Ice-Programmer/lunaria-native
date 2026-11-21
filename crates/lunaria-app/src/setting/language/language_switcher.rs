@@ -78,13 +78,16 @@ impl LanguageSwitcher {
         AppServices::run_future(
             cx,
             async move { service.set(language).await },
-            move |_, result, window, cx| match result {
+            move |_, result, cx| match result {
                 Ok(()) => locale::set_locale(language.locale(), cx),
                 Err(error) => {
-                    window.push_notification(
-                        Notification::error(format!("switch language error {error}")),
-                        cx,
-                    );
+                    let entity_id = cx.entity_id();
+                    cx.with_window(entity_id, |window, cx| {
+                        window.push_notification(
+                            Notification::error(format!("switch language error {error}")),
+                            cx,
+                        );
+                    });
                 }
             },
         );

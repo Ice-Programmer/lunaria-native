@@ -1,122 +1,96 @@
 use crate::settings::shortcuts::catalog;
 use crate::settings::shortcuts::model::{
-    Shortcut, ShortcutAction, ShortcutDefinition, ShortcutItem, ShortcutOverrides,
+    Shortcut, ShortcutAction, ShortcutItem, ShortcutOverrides,
 };
 use crate::settings::shortcuts::repository::ShortcutRepository;
 use anyhow::Result;
+use lunaria_di::service;
 use std::sync::Arc;
-use tokio::sync::RwLock;
 
-pub struct ShortcutState {
-    overrides: ShortcutOverrides,
-    undo: Option<ShortcutOverrides>,
-}
-
+#[service]
 pub struct ShortcutService {
-    definitions: Vec<ShortcutDefinition>,
-    state: RwLock<ShortcutState>,
     repository: Arc<dyn ShortcutRepository>,
 }
 
 impl ShortcutService {
-    pub async fn new(repository: Arc<dyn ShortcutRepository>) -> Arc<Self> {
-        let overrides = repository
-            .load()
-            .await
-            .expect("Failed to load shortcut overrides");
-
-        Arc::new(Self {
-            definitions: catalog::default_shortcuts(),
-            state: RwLock::new(ShortcutState {
-                overrides,
-                undo: None,
-            }),
-            repository,
-        })
+    pub fn new(repository: Arc<dyn ShortcutRepository>) -> Self {
+        Self { repository }
     }
 
-    pub async fn reset_all(&self) -> Result<()> {
-        let mut state = self.state.write().await;
-        let defaults = ShortcutOverrides::new();
-
-        self.repository.save(&defaults).await?;
-
-        let previous = std::mem::take(&mut state.overrides);
-        state.undo = Some(previous);
-
-        Ok(())
+    pub async fn reset_all(&self) -> Result<(ShortcutOverrides, Vec<ShortcutItem>)> {
+        let mut previous = ShortcutOverrides::new();
+        let defaults = self
+            .repository
+            .update(Box::new(|overrides| {
+                previous = std::mem::take(overrides);
+            }))
+            .await?;
+        Ok((previous, Self::items(&defaults)))
     }
 
-    pub async fn undo_reset_all(&self) -> Result<bool> {
-        let mut state = self.state.write().await;
-
-        let Some(previous) = state.undo.clone() else {
-            return Ok(false);
-        };
-
-        self.repository.save(&previous).await?;
-
-        state.overrides = previous;
-        state.undo = None;
-
-        Ok(true)
+    pub async fn restore(&self, previous: &ShortcutOverrides) -> Result<Vec<ShortcutItem>> {
+        self.repository.save(previous).await?;
+        Ok(Self::items(previous))
     }
 
     pub async fn list(&self) -> Result<Vec<ShortcutItem>> {
-        let state = self.state.read().await;
-        let overrides = &state.overrides;
+        let overrides = self.repository.load().await?;
+        Ok(Self::items(&overrides))
+    }
 
-        let items = self
-            .definitions
-            .iter()
+    fn items(overrides: &ShortcutOverrides) -> Vec<ShortcutItem> {
+        catalog::default_shortcuts()
+            .into_iter()
             .map(|definition| ShortcutItem {
-                definition: definition.clone(),
                 custom: overrides
                     .get(&definition.action)
                     .cloned()
                     .unwrap_or_else(|| Some(definition.defaults.clone())),
+                definition,
             })
-            .collect();
-
-        Ok(items)
+            .collect()
     }
 
-    pub async fn get(&self, action: ShortcutAction) -> Option<Vec<Shortcut>> {
-        let state = self.state.read().await;
-        let overrides = &state.overrides;
+    pub async fn get(&self, action: ShortcutAction) -> Result<Option<Vec<Shortcut>>> {
+        let overrides = self.repository.load().await?;
 
-        overrides.get(&action).cloned().unwrap_or_else(|| {
-            self.definitions
-                .iter()
+        Ok(overrides.get(&action).cloned().unwrap_or_else(|| {
+            catalog::default_shortcuts()
+                .into_iter()
                 .find(|definition| definition.action == action)
-                .map(|definition| definition.defaults.clone())
-        })
+                .map(|definition| definition.defaults)
+        }))
     }
 
-    pub async fn set(&self, action: ShortcutAction, shortcuts: Vec<Shortcut>) -> Result<()> {
-        let is_default = self
-            .definitions
-            .iter()
+    pub async fn set(
+        &self,
+        action: ShortcutAction,
+        shortcuts: Vec<Shortcut>,
+    ) -> Result<Vec<ShortcutItem>> {
+        let is_default = catalog::default_shortcuts()
+            .into_iter()
             .any(|definition| definition.action == action && definition.defaults == shortcuts);
 
-        self.update(move |overrides| {
-            if shortcuts.is_empty() {
-                overrides.insert(action, None);
-            } else if is_default {
-                overrides.remove(&action);
-            } else {
-                overrides.insert(action, Some(shortcuts));
-            }
-        })
-        .await
+        let overrides = self
+            .repository
+            .update(Box::new(move |overrides| {
+                if shortcuts.is_empty() {
+                    overrides.insert(action, None);
+                } else if is_default {
+                    overrides.remove(&action);
+                } else {
+                    overrides.insert(action, Some(shortcuts));
+                }
+            }))
+            .await?;
+        Ok(Self::items(&overrides))
     }
 
     pub async fn remove_shortcut(&self, action: ShortcutAction, shortcut: &Shortcut) -> Result<()> {
-        let defaults = self
-            .definitions
-            .iter()
+        let defaults = catalog::default_shortcuts()
+            .into_iter()
             .find(|definition| definition.action == action)
-            .map(|definition| definition.defaults.clone());
+            .map(|definition| definition.defaults);
 
         self.update(move |overrides| {
             // 获取当前生效的 shortcuts
@@ -160,16 +134,8 @@ impl ShortcutService {
         .await
     }
 
-    async fn update(&self, change: impl FnOnce(&mut ShortcutOverrides)) -> Result<()> {
-        let mut state = self.state.write().await;
-        let mut next = state.overrides.clone();
-
-        change(&mut next);
-        self.repository.save(&next).await?;
-
-        state.overrides = next;
-        state.undo = None;
-
+    async fn update(&self, change: impl FnOnce(&mut ShortcutOverrides) + Send) -> Result<()> {
+        self.repository.update(Box::new(change)).await?;
         Ok(())
     }
 }
