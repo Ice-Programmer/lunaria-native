@@ -1,6 +1,6 @@
 use crate::route::editor_route::EditorRoute;
 use gpui_kit::component::button::{Button, ButtonVariants};
-use gpui_kit::component::{ActiveTheme, Icon, Selectable, v_flex};
+use gpui_kit::component::{v_flex, ActiveTheme, Icon, Placement, Selectable};
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::{Context, Div, IntoElement, ParentElement, Render, Styled, Window, div, px};
 
@@ -57,6 +57,7 @@ impl EditorSidebar {
                     })
                     .child(Icon::new(icon))
                     .tooltip(label)
+                    .tooltip_placement(Placement::Right)
                     .on_click(cx.listener(move |this, _, _, cx| {
                         this.set_current_route(route, cx);
                     })),

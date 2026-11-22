@@ -1,8 +1,10 @@
 use crate::pages::character::view_model::character_view_model::CharacterViewModel;
+use crate::pages::character::windows::CreateCharacterWindow;
 use gpui_kit::assets::IconName;
 use gpui_kit::base::h_flex;
 use gpui_kit::base::input::InputState;
-use gpui_kit::component::{ActiveTheme, Icon, v_flex};
+use gpui_kit::component::button::{Button, ButtonVariants};
+use gpui_kit::component::{ActiveTheme, Icon, Sizable, v_flex};
 use gpui_kit::{
     AppContext, Context, Div, Entity, FontWeight, IntoElement, ParentElement, Render, Styled,
     Window, div,
@@ -29,7 +31,7 @@ impl CharacterSidebar {
 
         let search_input = cx.new(|cx| {
             InputState::new(window, cx).placeholder_i18n(
-                keys::editor::character::SEARCH_PLACEHOLDER,
+                keys::editor::character_page::SEARCH_PLACEHOLDER,
                 "搜索角色",
                 window,
                 cx,
@@ -63,7 +65,13 @@ impl CharacterSidebar {
                             .child(vm.get_total().to_string()),
                     ),
             )
-            .child(Icon::new(IconName::Plus))
+            .child(
+                Button::new("open-create-character")
+                    .ghost()
+                    .small()
+                    .icon(IconName::Plus)
+                    .on_click(|_, _, cx| CreateCharacterWindow::open(cx)),
+            )
     }
 
     fn render_search(&self, _cx: &mut Context<Self>) -> impl IntoElement {

@@ -8,6 +8,7 @@ common:
   all: "すべて"
   modified: "変更済み"
   operation: "操作"
+  description: "紹介文"
 
 launcher:
   subtitle: "ノベル制作スタジオ"
@@ -70,5 +71,11 @@ editor:
     script: "シナリオ"
     stage: "ステージ"
     character: "キャラクター"
-  character:
-    search_placeholder: "キャラクターを検索"
+  character_page:
+    search_placeholder: "キャラを検索"
+    character_name: "キャラ名前"
+    character_code: "キャラ Code"
+    create_character_window:
+      title: "キャラを作成"
+      character_name_placeholder: "例: 空門くま"
+      character_code_placeholder: "例: sorakado_kuma"

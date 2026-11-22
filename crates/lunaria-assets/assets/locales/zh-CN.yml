@@ -8,6 +8,7 @@ common:
   all: "全部"
   modified: "已修改"
   operation: "操作"
+  description: "简介"
 
 launcher:
   subtitle: "视觉小说创作空间"
@@ -72,3 +73,9 @@ editor:
     character: "角色"
   character_page:
     search_placeholder: "搜索角色"
+    character_name: "角色名称"
+    character_code: "角色 Code"
+    create_character_window:
+      title: "创建角色"
+      character_name_placeholder: "例如：空門くま"
+      character_code_placeholder: "例如：sorakado_kuma"

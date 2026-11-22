@@ -8,6 +8,7 @@ common:
   all: "All"
   modified: "Modified"
   operation: "Operation"
+  description: "Description"
 
 launcher:
   subtitle: "Visual Novel Studio"
@@ -72,3 +73,9 @@ editor:
     character: "Character"
   character_page:
     search_placeholder: "Search Character"
+    character_name: "Character Name"
+    character_code: "Character Code"
+    create_character_window:
+      title: "Create character"
+      character_name_placeholder: "e.g. Sorakado Kuma"
+      character_code_placeholder: "e.g. sorakado_kuma"
