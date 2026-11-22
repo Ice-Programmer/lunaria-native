@@ -1,15 +1,12 @@
 use std::{fmt::Display, future::Future, sync::Arc};
 
 use gpui_kit::{App, Context, Global};
-use lunaria_core::project::ProjectService;
 use lunaria_database::DatabaseManager;
-use lunaria_database::project::Repository as ProjectRepository;
 use lunaria_di::{Backend, BuildService, RepositoryResolver, SourceKind, resolve_repository};
 use tokio::runtime::Handle;
 
 #[derive(Clone)]
 pub struct AppServices {
-    pub project_service: Arc<ProjectService>,
     pub runtime: Handle,
     backend: Backend,
     source_kinds: SourceKind,
@@ -37,12 +34,7 @@ impl AppServices {
 
 impl AppServices {
     pub async fn new(databases: Arc<DatabaseManager>, runtime: Handle) -> Self {
-        let project_service = Arc::new(ProjectService::new(Arc::new(ProjectRepository::new(
-            databases.clone(),
-        ))));
-
         Self {
-            project_service,
             runtime,
             backend: databases,
             // currently fixed Local

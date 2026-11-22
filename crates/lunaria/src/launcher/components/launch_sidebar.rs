@@ -39,8 +39,8 @@ impl LaunchSidebar {
     }
 
     fn render_action(window: &mut Window, cx: &mut App) -> impl IntoElement {
-        let view_model = window.use_keyed_state("launcher-open-project", cx, |_, _| {
-            OpenProjectViewModel::default()
+        let view_model = window.use_keyed_state("launcher-open-project", cx, |_, cx| {
+            OpenProjectViewModel::new(cx)
         });
 
         let creating = LauncherRouter::current(cx) == LauncherRoute::CreateProject;
@@ -85,11 +85,8 @@ impl LaunchSidebar {
                                 };
 
                                 let path = folder.path().to_path_buf();
-
-                                let _ = cx.update(|window, cx| {
-                                    view_model.update(cx, |view_model, cx| {
-                                        view_model.open_project(path, window, cx);
-                                    });
+                                let _ = view_model.update_in(cx, |vm, window, cx| {
+                                    vm.open_project(path, window, cx);
                                 });
                             })
                             .detach();

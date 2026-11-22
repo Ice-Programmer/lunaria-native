@@ -6,6 +6,7 @@ use crate::utils::unix_timestamp_secs;
 use anyhow::{Context, Result, bail};
 use async_trait::async_trait;
 use lunaria_core::project::{Project, ProjectRepository};
+use lunaria_di::{SourceKind, repository};
 use sea_orm::{
     ActiveModelTrait, ColumnTrait, EntityTrait, IntoActiveModel, QueryFilter, QueryOrder, Set,
 };
@@ -55,6 +56,7 @@ impl Repository {
 }
 
 #[async_trait]
+#[repository(key = SourceKind::Local)]
 impl ProjectRepository for Repository {
     async fn create(&self, name: String, parent_directory: PathBuf) -> Result<Project> {
         let timestamp = unix_timestamp_secs()?;

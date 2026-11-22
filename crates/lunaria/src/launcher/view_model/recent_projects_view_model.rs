@@ -1,6 +1,6 @@
 use gpui_kit::component::WindowExt;
 use gpui_kit::{Context, Entity, EventEmitter, Subscription, Window};
-use lunaria_core::project::Project;
+use lunaria_core::project::{Project, ProjectService};
 use lunaria_ui::components::custom_notification::Notification;
 
 use lunaria_app::app_services::AppServices;
@@ -12,16 +12,25 @@ pub enum RecentProjectsEvent {
     Failed(String),
 }
 
-#[derive(Default)]
 pub struct RecentProjectsViewModel {
     loading: bool,
     query: String,
     recent_projects: Vec<Project>,
+    project_service: ProjectService,
 }
 
 impl EventEmitter<RecentProjectsEvent> for RecentProjectsViewModel {}
 
 impl RecentProjectsViewModel {
+    pub fn new(cx: &mut Context<Self>) -> Self {
+        Self {
+            loading: false,
+            query: String::new(),
+            recent_projects: Vec::new(),
+            project_service: AppServices::require_service(cx),
+        }
+    }
+
     pub fn subscribe<T: 'static>(
         view_model: &Entity<Self>,
         window: &mut Window,
@@ -72,25 +81,23 @@ impl RecentProjectsViewModel {
         self.loading = true;
         cx.emit(RecentProjectsEvent::Started);
 
-        let this = cx.weak_entity();
+        let service = self.project_service.clone();
 
-        AppServices::run(
+        AppServices::run_future(
             cx,
-            |services| async move { services.project_service.list_recent().await },
-            move |result, cx| {
-                this.update(cx, |this, cx| {
-                    this.loading = false;
+            async move { service.list_recent().await },
+            |vm, result, cx| {
+                vm.loading = false;
 
-                    let event = match result {
-                        Ok(projects) => {
-                            this.recent_projects = projects;
-                            RecentProjectsEvent::Loaded
-                        }
-                        Err(error) => RecentProjectsEvent::Failed(error),
-                    };
+                let event = match result {
+                    Ok(projects) => {
+                        vm.recent_projects = projects;
+                        RecentProjectsEvent::Loaded
+                    }
+                    Err(error) => RecentProjectsEvent::Failed(error),
+                };
 
-                    cx.emit(event);
-                })
+                cx.emit(event);
             },
         );
     }

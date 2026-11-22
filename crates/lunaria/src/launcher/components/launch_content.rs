@@ -1,4 +1,5 @@
 use super::recent_product_list::ProjectListDelegate;
+use crate::launcher::view_model::open_project_view_model::OpenProjectViewModel;
 use crate::launcher::view_model::recent_projects_view_model::RecentProjectsViewModel;
 use gpui_kit::assets::IconName;
 use gpui_kit::base::{h_flex, v_flex};
@@ -10,7 +11,6 @@ use lunaria_ui::components::custom_input::CustomInput;
 use lunaria_ui::extensions::input_18n::InputI18nExt;
 use lunaria_ui::i18n::keys;
 use lunaria_ui::i18n_text;
-use crate::launcher::view_model::open_project_view_model::OpenProjectViewModel;
 
 pub struct LaunchContent {
     search_input: Entity<InputState>,
@@ -31,12 +31,12 @@ impl LaunchContent {
                 .default_value("")
         });
 
-        let view_model = cx.new(|_| RecentProjectsViewModel::default());
+        let view_model = cx.new(RecentProjectsViewModel::new);
 
         let project_list = cx.new(|cx| {
             let delegate = ProjectListDelegate {
                 view_model: view_model.clone(),
-                open_project_view_model: cx.new(|_| OpenProjectViewModel::default()),
+                open_project_view_model: cx.new(OpenProjectViewModel::new),
                 _subscription: RecentProjectsViewModel::subscribe(&view_model, window, cx),
             };
 

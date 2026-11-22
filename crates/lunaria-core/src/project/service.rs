@@ -2,9 +2,12 @@ use crate::project::model::Project;
 use crate::project::repository::ProjectRepository;
 use crate::project::validator::ProjectValidator;
 use anyhow::Result;
+use lunaria_di::service;
 use std::path::PathBuf;
 use std::sync::Arc;
 
+#[service]
+#[derive(Clone)]
 pub struct ProjectService {
     repository: Arc<dyn ProjectRepository>,
 }

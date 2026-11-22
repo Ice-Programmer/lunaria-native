@@ -1,16 +1,24 @@
 use gpui_kit::component::WindowExt;
 use gpui_kit::{Context, Window};
 use lunaria_app::app_services::AppServices;
+use lunaria_core::project::ProjectService;
 use lunaria_editor::editor_window::ProjectEditorWindow;
 use lunaria_ui::components::custom_notification::Notification;
 use std::path::PathBuf;
 
-#[derive(Default)]
 pub struct OpenProjectViewModel {
     opening: bool,
+    project_service: ProjectService,
 }
 
 impl OpenProjectViewModel {
+    pub fn new(cx: &mut Context<Self>) -> Self {
+        Self {
+            opening: false,
+            project_service: AppServices::require_service(cx),
+        }
+    }
+
     pub fn is_opening(&self) -> bool {
         self.opening
     }
@@ -27,26 +35,21 @@ impl OpenProjectViewModel {
 
         self.set_opening(true, cx);
 
+        let service = self.project_service.clone();
         let window_handle = window.window_handle();
 
-        let this = cx.weak_entity();
-
-        AppServices::run(
+        AppServices::run_future(
             cx,
-            move |services| async move { services.project_service.open(path).await },
-            move |result, cx| {
-                this.update(cx, |this, cx| {
-                    this.set_opening(false, cx);
+            async move { service.open(path).await },
+            move |vm, result, cx| {
+                vm.set_opening(false, cx);
 
-                    window_handle.update(cx, |_, window, cx| match result {
-                        Ok(project) => {
-                            ProjectEditorWindow::open(project, window, cx);
-                        }
-                        Err(error) => {
-                            window.push_notification(Notification::error(error), cx);
-                        }
-                    })
-                })
+                let _ = window_handle.update(cx, |_, window, cx| match result {
+                    Ok(project) => ProjectEditorWindow::open(project, window, cx),
+                    Err(error) => {
+                        window.push_notification(Notification::error(error), cx);
+                    }
+                });
             },
         );
     }

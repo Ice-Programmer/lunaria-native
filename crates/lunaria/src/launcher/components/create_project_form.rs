@@ -3,10 +3,10 @@ use crate::launcher::view_model::create_project_view_model::CreateProjectViewMod
 use gpui_kit::base::input::InputState;
 use gpui_kit::base::{Disableable, h_flex, v_flex};
 use gpui_kit::component::ActiveTheme;
+use gpui_kit::component::WindowExt;
 use gpui_kit::component::button::ButtonVariants;
 use gpui_kit::component::form::{Field, Form};
 use gpui_kit::component::input::Input;
-use gpui_kit::component::WindowExt;
 use gpui_kit::{
     App, AppContext, Axis, Context, Entity, FontWeight, IntoElement, ParentElement, Render, Styled,
     Subscription, Window, div, px,
@@ -54,7 +54,7 @@ impl CreateProjectForm {
                 )
         });
 
-        let project_view_model = cx.new(|_| CreateProjectViewModel::default());
+        let project_view_model = cx.new(CreateProjectViewModel::new);
 
         let subscriptions = vec![
             subscribe_input(&project_name_input, cx),
