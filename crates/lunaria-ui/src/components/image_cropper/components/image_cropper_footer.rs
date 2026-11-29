@@ -1,26 +1,28 @@
 use crate::components::custom_button::CustomButton;
 use crate::components::image_cropper::image_cropper_state::ImageCropperState;
 use crate::components::image_cropper::image_cropper_window::FOOTER_HEIGHT;
+use crate::components::image_cropper::view_model::image_cropper_view_model::ImageCropperViewModel;
+use crate::extensions::view_model_observe::observe_view;
 use crate::i18n::keys;
 use crate::i18n_text;
 use gpui_kit::base::h_flex;
 use gpui_kit::component::ActiveTheme;
-use gpui_kit::component::button::{Button, ButtonGroup, ButtonVariants};
-use gpui_kit::{Context, Div, IntoElement, ParentElement, Render, Styled, Window, div, px};
+use gpui_kit::component::button::{Button, ButtonVariants};
+use gpui_kit::{Context, Div, Entity, IntoElement, ParentElement, Render, Styled, Window, div, px};
 
 pub struct ImageCropperFooter {
-    image_cropper_state: ImageCropperState,
+    view_model: Entity<ImageCropperViewModel>,
 }
 
 impl ImageCropperFooter {
-    pub fn new(image_cropper_state: ImageCropperState) -> Self {
-        Self {
-            image_cropper_state,
-        }
+    pub fn new(view_model: Entity<ImageCropperViewModel>, cx: &mut Context<Self>) -> Self {
+        observe_view(&view_model, cx);
+
+        Self { view_model }
     }
 
     fn render_thunmbnail_image(&self, cx: &Context<Self>) -> Div {
-        let cropper_state = &self.image_cropper_state;
+        let cropper_state = self.view_model.read(cx).cropper_state();
         let (width, height) = ImageCropperState::fit(cropper_state.ratio, 40., 40.);
         div()
             .relative()

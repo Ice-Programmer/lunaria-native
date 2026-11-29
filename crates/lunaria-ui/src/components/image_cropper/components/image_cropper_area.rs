@@ -1,20 +1,21 @@
 use crate::components::image_cropper::image_cropper_state::ImageCropperState;
 use crate::components::image_cropper::image_cropper_window::FOOTER_HEIGHT;
+use crate::components::image_cropper::view_model::image_cropper_view_model::ImageCropperViewModel;
+use crate::extensions::view_model_observe::observe_view;
 use gpui_kit::component::{ActiveTheme, TITLE_BAR_HEIGHT};
 use gpui_kit::{
-    Context, CursorStyle, Div, Hsla, IntoElement, ParentElement, Pixels, Point, Render, Styled,
-    Window, div, img, px, relative,
+    Context, CursorStyle, Div, Entity, Hsla, IntoElement, ParentElement, Pixels, Point, Render,
+    Styled, Window, div, img, px, relative,
 };
 
 pub struct ImageCropperArea {
-    image_cropper_state: ImageCropperState,
+    view_model: Entity<ImageCropperViewModel>,
 }
 
 impl ImageCropperArea {
-    pub fn new(image_cropper_state: ImageCropperState) -> Self {
-        Self {
-            image_cropper_state,
-        }
+    pub fn new(view_model: Entity<ImageCropperViewModel>, cx: &mut Context<Self>) -> Self {
+        observe_view(&view_model, cx);
+        Self { view_model }
     }
 
     fn render_corners(offset: Pixels, length: Pixels, stroke: Pixels, color: Hsla) -> Div {
@@ -41,7 +42,7 @@ impl ImageCropperArea {
     }
 
     fn render_selection(&self, cx: &Context<Self>) -> Div {
-        let crop = &self.image_cropper_state;
+        let crop = self.view_model.read(cx).cropper_state();
         let (image_width, image_height) = crop.image_size();
         let (x, y, width, height) = crop.rect();
 
@@ -103,7 +104,7 @@ impl ImageCropperArea {
 impl Render for ImageCropperArea {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let height = (window.viewport_size().height - TITLE_BAR_HEIGHT - FOOTER_HEIGHT).max(px(1.));
-        let crop_state = &self.image_cropper_state;
+        let crop_state = self.view_model.read(cx).cropper_state();
         let (image_width, image_height) = crop_state.image_size();
         let aspect_ratio = image_width as f32 / image_height as f32;
 
