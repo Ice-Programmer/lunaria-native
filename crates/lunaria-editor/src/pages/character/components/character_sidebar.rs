@@ -1,10 +1,10 @@
 use crate::pages::character::view_model::character_view_model::CharacterViewModel;
-use crate::pages::character::windows::CreateCharacterWindow;
+use crate::pages::character::windows::create_character_window::CreateCharacterWindow;
 use gpui_kit::assets::IconName;
 use gpui_kit::base::h_flex;
 use gpui_kit::base::input::InputState;
 use gpui_kit::component::button::{Button, ButtonVariants};
-use gpui_kit::component::{ActiveTheme, Icon, Sizable, v_flex};
+use gpui_kit::component::{ActiveTheme, Sizable, v_flex};
 use gpui_kit::{
     AppContext, Context, Div, Entity, FontWeight, IntoElement, ParentElement, Render, Styled,
     Window, div,

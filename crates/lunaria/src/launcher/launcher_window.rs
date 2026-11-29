@@ -2,8 +2,8 @@ use super::components::LaunchSidebar;
 use super::router::{LauncherRoute, LauncherRouter};
 use gpui_kit::base::h_flex;
 use gpui_kit::*;
-use lunaria_app::windows::custom_window;
-use lunaria_app::windows::custom_window::WindowConfig;
+use lunaria_ui::window::custom_window;
+use lunaria_ui::window::custom_window::WindowConfig;
 
 const LAUNCHER_WIDTH: f32 = 740.0;
 const LAUNCHER_HEIGHT: f32 = 540.0;

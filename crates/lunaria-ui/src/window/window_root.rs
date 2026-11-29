@@ -2,12 +2,11 @@ use gpui_fps::fps_monitor;
 use gpui_kit::component::Root;
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
-use crate::setting::language::language_switcher::LanguageSwitcher;
 
 struct WindowContent {
     view: AnyView,
     show_fps: bool,
-    language_switcher: Entity<LanguageSwitcher>,
+    overlay: Option<AnyView>,
 }
 
 pub fn create_window_root(
@@ -26,29 +25,41 @@ pub fn create_window_root_with_fps(
     window: &mut Window,
     cx: &mut App,
 ) -> Entity<Root> {
-    let language_switcher = cx.new(|_| LanguageSwitcher::new());
     let content = cx.new(|_| WindowContent {
         view: view.into(),
         show_fps,
-        language_switcher,
+        overlay: None,
     });
     cx.new(|cx| Root::new(content, window, cx))
 }
 
-pub fn get_language_switcher(
-    window: &mut Window,
-    cx: &App,
-) -> Option<Entity<LanguageSwitcher>> {
-    let content = window
-        .root::<Root>()
-        .flatten()?
+pub fn get_or_insert_overlay<V: Render + 'static>(
+    window: &Window,
+    cx: &mut App,
+    build: impl FnOnce(&mut Context<V>) -> V,
+) -> Option<Entity<V>> {
+    let root = window.root::<Root>().flatten()?;
+    let content = root
         .read(cx)
         .view()
         .clone()
         .downcast::<WindowContent>()
         .ok()?;
 
-    Some(content.read(cx).language_switcher.clone())
+    Some(content.update(cx, |content, cx| {
+        if let Some(existing) = content
+            .overlay
+            .clone()
+            .and_then(|view| view.downcast::<V>().ok())
+        {
+            return existing;
+        }
+
+        let overlay = cx.new(build);
+        content.overlay = Some(overlay.clone().into());
+        cx.notify();
+        overlay
+    }))
 }
 
 impl Render for WindowContent {
@@ -60,7 +71,9 @@ impl Render for WindowContent {
             .when(self.show_fps, |layout| {
                 layout.child(fps_monitor(window, cx).anchor(Anchor::BottomRight))
             })
-            .child(deferred(self.language_switcher.clone()).with_priority(1))
+            .when_some(self.overlay.clone(), |layout, overlay| {
+                layout.child(deferred(overlay).with_priority(1))
+            })
             .children(Root::render_notification_layer(window, cx))
             .children(Root::render_dialog_layer(window, cx))
     }

@@ -8,3 +8,4 @@ gpui-kit.workspace = true
 lunaria-app.workspace = true
 lunaria-core.workspace = true
 lunaria-ui.workspace = true
+image.workspace = true

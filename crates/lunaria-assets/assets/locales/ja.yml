@@ -9,6 +9,7 @@ common:
   modified: "変更済み"
   operation: "操作"
   description: "紹介文"
+  confirm: "確認"
 
 launcher:
   subtitle: "ノベル制作スタジオ"

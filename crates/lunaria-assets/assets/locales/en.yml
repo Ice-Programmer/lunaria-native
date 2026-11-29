@@ -9,6 +9,7 @@ common:
   modified: "Modified"
   operation: "Operation"
   description: "Description"
+  confirm: "Confirm"
 
 launcher:
   subtitle: "Visual Novel Studio"

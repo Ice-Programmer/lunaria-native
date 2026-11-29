@@ -1,5 +1,4 @@
 use crate::app_services::AppServices;
-use crate::windows::window_root::get_language_switcher;
 use gpui_kit::base::v_flex;
 use gpui_kit::component::{ActiveTheme, WindowExt};
 use gpui_kit::prelude::FluentBuilder;
@@ -13,6 +12,7 @@ use lunaria_ui::components::custom_notification::Notification;
 use lunaria_ui::extensions::focus::FocusExt;
 use lunaria_ui::i18n::locale;
 use lunaria_ui::i18n::locale::LocaleState;
+use lunaria_ui::window::window_root::get_or_insert_overlay;
 use std::time::Duration;
 
 pub struct LanguageSwitcher {
@@ -29,7 +29,7 @@ impl LanguageSwitcher {
     }
 
     pub fn show(window: &mut Window, cx: &mut App) {
-        let Some(switcher) = get_language_switcher(window, cx) else {
+        let Some(switcher) = get_or_insert_overlay(window, cx, |_| Self::new()) else {
             return;
         };
 

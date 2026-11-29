@@ -58,3 +58,4 @@ rust-i18n = "=4.2.2"
 quote = "1"
 syn = { version = "2", features = ["full"] }
 inventory = "0.3"
+image = { version = "0.25.10", default-features = false, features = ["png", "jpeg"] }

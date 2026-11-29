@@ -4,9 +4,9 @@ use crate::layout::status_bar::EditorStatusBar;
 use crate::layout::title_bar::EditorTitleBar;
 use crate::route::editor_route::EditorRoute;
 use gpui_kit::*;
-use lunaria_app::windows::custom_window;
-use lunaria_app::windows::custom_window::WindowConfig;
 use lunaria_core::project::Project;
+use lunaria_ui::window::custom_window;
+use lunaria_ui::window::custom_window::WindowConfig;
 use std::collections::HashMap;
 
 const EDITOR_WIDTH: f32 = 1200.;

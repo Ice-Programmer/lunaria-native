@@ -9,6 +9,7 @@ common:
   modified: "已修改"
   operation: "操作"
   description: "简介"
+  confirm: "确认"
 
 launcher:
   subtitle: "视觉小说创作空间"

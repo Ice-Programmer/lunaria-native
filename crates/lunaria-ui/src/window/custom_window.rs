@@ -1,4 +1,3 @@
-use crate::windows::window_root::create_window_root_with_fps;
 use gpui_kit::base::v_flex;
 use gpui_kit::component::{ActiveTheme, Root, TitleBar, WindowExt};
 use gpui_kit::prelude::FluentBuilder as _;
@@ -7,10 +6,11 @@ use gpui_kit::{
     Pixels, Render, SharedString, Size, Styled, TitlebarOptions, Window, WindowBounds,
     WindowHandle, WindowOptions, div, px,
 };
-use lunaria_ui::components::custom_notification::Notification;
 use std::any::TypeId;
 use std::collections::HashMap;
 use std::hash::Hash;
+use crate::components::custom_notification::Notification;
+use crate::window::window_root::create_window_root_with_fps;
 
 pub struct WindowConfig {
     pub title: Option<SharedString>,
@@ -18,6 +18,7 @@ pub struct WindowConfig {
     pub min_size: Option<Size<Pixels>>,
     pub need_minimizable: bool,
     pub need_fullscreen: bool,
+    pub need_fps_window: bool,
 }
 
 impl Default for WindowConfig {
@@ -28,6 +29,7 @@ impl Default for WindowConfig {
             min_size: None,
             need_minimizable: true,
             need_fullscreen: true,
+            need_fps_window: true   ,
         }
     }
 }
@@ -167,7 +169,8 @@ pub fn open<K, V>(
 
             create_window_root_with_fps(
                 frame,
-                std::env::var("LUNARIA_FPS").map_or(cfg!(debug_assertions), |value| value == "1"),
+                std::env::var("LUNARIA_FPS").map_or(cfg!(debug_assertions), |value| value == "1")
+                    && config.need_fps_window,
                 window,
                 cx,
             )

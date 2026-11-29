@@ -1,7 +1,7 @@
 use crate::setting_page::SettingPage;
 use gpui_kit::*;
-use lunaria_app::windows::custom_window;
-use lunaria_app::windows::custom_window::WindowConfig;
+use lunaria_ui::window::custom_window;
+use lunaria_ui::window::custom_window::WindowConfig;
 
 const SETTING_WINDOW_HEIGHT: f32 = 600.;
 const SETTING_WINDOW_WIDTH: f32 = 820.;

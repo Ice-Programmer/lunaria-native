@@ -9,6 +9,8 @@ gpui-kit.workspace = true
 anyhow.workspace = true
 rfd.workspace = true
 rust-i18n.workspace = true
+image.workspace = true
+gpui-fps.workspace = true
 
 [build-dependencies]
 rust-i18n = { workspace = true, features = ["load-path"]}

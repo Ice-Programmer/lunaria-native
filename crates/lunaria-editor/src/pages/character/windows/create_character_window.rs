@@ -1,0 +1,136 @@
+use gpui_kit::base::input::{InputState, TextareaState};
+use gpui_kit::base::{h_flex, v_flex};
+use gpui_kit::component::button::{Button, ButtonVariants};
+use gpui_kit::component::form::{Field, Form};
+use gpui_kit::component::input::Textarea;
+use gpui_kit::{
+    App, AppContext, Context, Div, Entity, IntoElement, ParentElement, Render, Styled, Window, div,
+    px, rems, size,
+};
+use lunaria_ui::components::custom_input::CustomInput;
+use lunaria_ui::components::image_cropper::image_cropper::{ImageCropper, ImageProps};
+use lunaria_ui::extensions::input_18n::InputI18nExt;
+use lunaria_ui::i18n::keys;
+use lunaria_ui::i18n_text;
+use lunaria_ui::window::custom_window;
+use lunaria_ui::window::custom_window::WindowConfig;
+
+pub struct CreateCharacterWindow {
+    character_name: Entity<InputState>,
+    character_code: Entity<InputState>,
+    character_desc: Entity<TextareaState>,
+    character_avatar: Entity<ImageCropper>,
+}
+
+impl CreateCharacterWindow {
+    pub fn open(cx: &mut App) {
+        custom_window::open(
+            (),
+            WindowConfig {
+                title: Some(i18n_text!(
+                    keys::editor::character_page::create_character_window::TITLE,
+                    "创建角色"
+                )),
+                size: size(px(500.), px(320.)),
+                need_minimizable: false,
+                need_fullscreen: false,
+                need_fps_window: false,
+                ..Default::default()
+            },
+            cx,
+            Self::new,
+        );
+    }
+
+    fn new(window: &mut Window, cx: &mut Context<Self>) -> Self {
+        Self {
+            character_name: cx.new(|cx| {
+                InputState::new(window, cx).placeholder_i18n(
+                    keys::editor::character_page::create_character_window::CHARACTER_NAME_PLACEHOLDER,
+                    "请输入角色名称",
+                    window,
+                    cx,
+                )
+            }),
+            character_code: cx.new(|cx| {
+                InputState::new(window, cx).placeholder_i18n(
+                    keys::editor::character_page::create_character_window::CHARACTER_CODE_PLACEHOLDER,
+                    "请输入角色 Code",
+                    window,
+                    cx,
+                )
+            }),
+            character_desc: cx.new(|cx| TextareaState::new(window, cx)),
+            character_avatar: cx.new(|_| ImageCropper::new(ImageProps { ratio: (1, 1), height: 90. })),
+        }
+    }
+
+    fn render_form(&self) -> Div {
+        div().flex_1().child(
+            Form::new()
+                .child(
+                    Field::new()
+                        .label(i18n_text!(
+                            keys::editor::character_page::CHARACTER_NAME,
+                            "角色名称"
+                        ))
+                        .child(CustomInput::new(&self.character_name).id("character-name")),
+                )
+                .child(
+                    Field::new()
+                        .label(i18n_text!(
+                            keys::editor::character_page::CHARACTER_CODE,
+                            "角色 Code"
+                        ))
+                        .child(CustomInput::new(&self.character_code).id("character-code")),
+                ),
+        )
+    }
+
+    fn render_description(&self) -> Div {
+        div().child(
+            Form::new().child(
+                Field::new()
+                    .label(i18n_text!(keys::common::DESCRIPTION, "简介"))
+                    .child(Textarea::new(&self.character_desc).w_full().h(rems(6.))),
+            ),
+        )
+    }
+
+    fn render_footer(&self) -> Div {
+        h_flex()
+            .w_full()
+            .justify_end()
+            .gap_2()
+            .child(
+                Button::new("cancel-create-character")
+                    .outline()
+                    .label(i18n_text!(keys::common::CANCEL, "取消"))
+                    .on_click(|_, window, _| window.remove_window()),
+            )
+            .child(
+                Button::new("submit-create-character")
+                    .primary()
+                    .label(i18n_text!(keys::common::SAVE, "保存")),
+            )
+    }
+}
+
+impl Render for CreateCharacterWindow {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        v_flex()
+            .px_6()
+            .pb_3()
+            .size_full()
+            .gap_2()
+            .child(
+                h_flex()
+                    .items_end()
+                    .gap_2()
+                    .child(self.character_avatar.clone())
+                    .child(self.render_form()),
+            )
+            .child(self.render_description())
+            .child(self.render_footer().mt_auto())
+    }
+}

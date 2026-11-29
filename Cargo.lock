@@ -4029,6 +4029,7 @@ name = "lunaria-editor"
 version = "0.1.0"
 dependencies = [
  "gpui-kit",
+ "image",
  "lunaria-app",
  "lunaria-core",
  "lunaria-ui",
@@ -4057,7 +4058,9 @@ name = "lunaria-ui"
 version = "0.1.0"
 dependencies = [
  "anyhow",
+ "gpui-fps",
  "gpui-kit",
+ "image",
  "lunaria-assets",
  "rfd",
  "rust-i18n",

@@ -9,10 +9,11 @@ use gpui_kit::component::{
 use gpui_kit::gpui::actions;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use lunaria_app::windows::custom_window::{self, WindowConfig};
 use lunaria_core::settings::shortcuts::model::{Shortcut, ShortcutItem};
 use lunaria_ui::i18n::keys;
 use lunaria_ui::i18n_text;
+use lunaria_ui::window::custom_window;
+use lunaria_ui::window::custom_window::WindowConfig;
 
 actions!(shortcut_editor, [CloseShortcutEditor]);
 
