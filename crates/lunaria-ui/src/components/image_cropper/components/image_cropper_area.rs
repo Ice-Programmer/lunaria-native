@@ -1,4 +1,3 @@
-use crate::components::image_cropper::image_cropper_state::ImageCropperState;
 use crate::components::image_cropper::image_cropper_window::FOOTER_HEIGHT;
 use crate::components::image_cropper::view_model::image_cropper_view_model::ImageCropperViewModel;
 use crate::extensions::view_model_observe::observe_view;
@@ -23,6 +22,8 @@ pub struct ImageCropperArea {
 }
 
 impl ImageCropperArea {
+    const PREVIEW_IMAGE_PANDING: Pixels = px(12.);
+
     pub fn new(view_model: Entity<ImageCropperViewModel>, cx: &mut Context<Self>) -> Self {
         observe_view(&view_model, cx);
         Self {
@@ -187,31 +188,49 @@ impl ImageCropperArea {
             .child(mask(right, top, 1. - right, bottom - top))
             .child(frame)
     }
+
+    fn render_image(&self, cx: &mut Context<Self>) -> Div {
+        let view_model = self.view_model.read(cx);
+
+        let cropper_state = view_model.cropper_state();
+        let origin_position = view_model.relative_image_origin_position();
+        let zoom = view_model.image_zoom();
+
+        div()
+            .absolute()
+            .left(relative(origin_position.x))
+            .top(relative(origin_position.y))
+            .w(relative(zoom))
+            .h(relative(zoom))
+            .bg(cx.theme().background)
+            .child(img(cropper_state.path.clone()).absolute().size_full())
+            .child(self.render_selection(cx))
+            .child(self.drag_events(cx))
+    }
 }
 
 impl Render for ImageCropperArea {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let height = (window.viewport_size().height - TITLE_BAR_HEIGHT - FOOTER_HEIGHT).max(px(1.));
+        let height = (window.viewport_size().height - TITLE_BAR_HEIGHT - FOOTER_HEIGHT);
         let crop_state = self.view_model.read(cx).cropper_state();
         let (image_width, image_height) = crop_state.image_size();
         let aspect_ratio = image_width as f32 / image_height as f32;
 
         div()
             .flex()
-            .w_full()
+            .items_center()
+            .justify_center()
             .h(height)
-            .p(px(12.))
+            .p(Self::PREVIEW_IMAGE_PANDING)
             .bg(cx.theme().muted)
             .child(
                 div()
                     .relative()
-                    .w(height * aspect_ratio)
+                    .w((height - Self::PREVIEW_IMAGE_PANDING * 2.).max(px(1.)) * aspect_ratio)
                     .max_w_full()
                     .aspect_ratio(aspect_ratio)
-                    .bg(cx.theme().background)
-                    .child(img(crop_state.path.clone()).absolute().size_full())
-                    .child(self.render_selection(cx))
-                    .child(self.drag_events(cx)),
+                    .overflow_hidden()
+                    .child(self.render_image(cx)),
             )
     }
 }

@@ -6,9 +6,11 @@ use crate::extensions::view_model_observe::observe_view;
 use crate::i18n::keys;
 use crate::i18n_text;
 use gpui_kit::base::h_flex;
-use gpui_kit::component::ActiveTheme;
 use gpui_kit::component::button::{Button, ButtonVariants};
-use gpui_kit::{Context, Div, Entity, IntoElement, ParentElement, Render, Styled, Window, div, px};
+use gpui_kit::component::{ActiveTheme, Disableable};
+use gpui_kit::{
+    ClickEvent, Context, Div, Entity, IntoElement, ParentElement, Render, Styled, Window, div, px,
+};
 
 pub struct ImageCropperFooter {
     view_model: Entity<ImageCropperViewModel>,
@@ -42,17 +44,40 @@ impl ImageCropperFooter {
     }
 
     fn render_zoom_btn_group(&self, cx: &Context<Self>) -> Div {
+        let view_model = self.view_model.read(cx);
+        let zoom = view_model.image_zoom();
+
+        let zoom_by = |step: f32| {
+            cx.listener(move |this, _: &ClickEvent, _, cx| {
+                this.view_model.update(cx, |view_model, cx| {
+                    view_model.zoom_image_by(step, cx);
+                })
+            })
+        };
+
         h_flex()
-            .child(Button::new("zoom-out").outline().label("−"))
+            .child(
+                Button::new("zoom-out")
+                    .outline()
+                    .label("−")
+                    .disabled(zoom <= view_model.min_image_zoom())
+                    .on_click(zoom_by(-ImageCropperViewModel::ZOOM_STEP)),
+            )
             .child(
                 div()
                     .w(px(48.))
                     .text_center()
                     .text_sm()
                     .text_color(cx.theme().muted_foreground)
-                    .child("100%"),
+                    .child(format!("{:.0}%", zoom * 100.)),
             )
-            .child(Button::new("zoom-in").outline().label("+"))
+            .child(
+                Button::new("zoom-in")
+                    .outline()
+                    .label("+")
+                    .disabled(zoom >= ImageCropperViewModel::MAX_IMAGE_ZOOM)
+                    .on_click(zoom_by(ImageCropperViewModel::ZOOM_STEP)),
+            )
     }
 
     fn render_action_btn(&self, cx: &Context<Self>) -> Div {
