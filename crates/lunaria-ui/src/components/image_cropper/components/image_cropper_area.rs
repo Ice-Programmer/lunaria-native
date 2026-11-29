@@ -2,55 +2,101 @@ use crate::components::image_cropper::image_cropper_state::ImageCropperState;
 use crate::components::image_cropper::image_cropper_window::FOOTER_HEIGHT;
 use gpui_kit::component::{ActiveTheme, TITLE_BAR_HEIGHT};
 use gpui_kit::{
-    Context, CursorStyle, Div, InteractiveElement, IntoElement, MouseButton, MouseDownEvent,
-    ParentElement, Pixels, Point, Render, Styled, Window, div, img, px, relative,
+    Context, CursorStyle, Div, Hsla, IntoElement, ParentElement, Pixels, Point, Render, Styled,
+    Window, div, img, px, relative,
 };
 
 pub struct ImageCropperArea {
     image_cropper_state: ImageCropperState,
-
-    // 按下 mouse 时的坐标 & 当前选框的中心
-    drag_start_position: Option<(Point<Pixels>, (f32, f32))>,
 }
 
 impl ImageCropperArea {
     pub fn new(image_cropper_state: ImageCropperState) -> Self {
         Self {
             image_cropper_state,
-            drag_start_position: None,
         }
     }
 
-    fn render_crop_frame(&self, cx: &Context<Self>) -> Div {
-        let crop_state = &self.image_cropper_state;
-        let (image_width, image_height) = crop_state.image_size();
-        let (left, top, crop_width, crop_height) = crop_state.rect();
+    fn render_corners(offset: Pixels, length: Pixels, stroke: Pixels, color: Hsla) -> Div {
+        let corner = || div().absolute().size(length).border_color(color);
+        div()
+            .absolute()
+            .inset(offset)
+            .child(corner().top_0().left_0().border_t(stroke).border_l(stroke))
+            .child(corner().top_0().right_0().border_t(stroke).border_r(stroke))
+            .child(
+                corner()
+                    .bottom_0()
+                    .left_0()
+                    .border_b(stroke)
+                    .border_l(stroke),
+            )
+            .child(
+                corner()
+                    .bottom_0()
+                    .right_0()
+                    .border_b(stroke)
+                    .border_r(stroke),
+            )
+    }
+
+    fn render_selection(&self, cx: &Context<Self>) -> Div {
+        let crop = &self.image_cropper_state;
+        let (image_width, image_height) = crop.image_size();
+        let (x, y, width, height) = crop.rect();
+
+        // 遮罩和选框共用这四条边，单位是整张图片的比例。
+        let left = x as f32 / image_width as f32;
+        let right = (x + width) as f32 / image_width as f32;
+        let top = y as f32 / image_height as f32;
+        let bottom = (y + height) as f32 / image_height as f32;
+
+        let theme = cx.theme();
+        let mask_color = theme.overlay.alpha(0.5);
+        let mask = |x: f32, y: f32, width: f32, height: f32| {
+            div()
+                .absolute()
+                .left(relative(x))
+                .top(relative(y))
+                .w(relative(width))
+                .h(relative(height))
+                .bg(mask_color)
+        };
+
+        let frame = div()
+            .absolute()
+            .left(relative(left))
+            .top(relative(top))
+            .w(relative(right - left))
+            .h(relative(bottom - top))
+            .cursor(CursorStyle::OpenHand)
+            .border_1()
+            .border_color(theme.ring)
+            .child(
+                div()
+                    .absolute()
+                    .inset_0()
+                    .border_1()
+                    .border_color(theme.background)
+                    .child(div().size_full().border_1().border_color(theme.ring)),
+            )
+            // 先画描边，再把蓝灰色主体四周各收进 1px。
+            .child(Self::render_corners(
+                px(-2.),
+                px(22.),
+                px(6.),
+                theme.background,
+            ))
+            .child(Self::render_corners(px(-1.), px(20.), px(4.), theme.ring));
 
         div()
             .absolute()
-            .left(relative(left as f32 / image_width as f32))
-            .top(relative(top as f32 / image_height as f32))
-            .w(relative(crop_width as f32 / image_width as f32))
-            .h(relative(crop_height as f32 / image_height as f32))
-            .cursor(CursorStyle::OpenHand)
-            .border_1()
-            .border_color(cx.theme().foreground)
-            .child(
-                div().size_full().border_1().child(
-                    div()
-                        .size_full()
-                        .border_1()
-                        .border_1()
-                        .border_color(cx.theme().background),
-                ),
-            )
-            .on_mouse_down(
-                MouseButton::Left,
-                cx.listener(|this, event: &MouseDownEvent, _, _| {
-                    this.drag_start_position =
-                        Some((event.position, this.image_cropper_state.center))
-                }),
-            )
+            .inset_0()
+            .child(mask(0., 0., 1., top))
+            .child(mask(0., bottom, 1., 1. - bottom))
+            .child(mask(0., top, left, bottom - top))
+            .child(mask(right, top, 1. - right, bottom - top))
+            .child(frame)
     }
 }
 
@@ -62,12 +108,11 @@ impl Render for ImageCropperArea {
         let aspect_ratio = image_width as f32 / image_height as f32;
 
         div()
-            .w_full()
-            .px_4()
-            .h(height)
             .flex()
-            .bg(cx.theme().muted)
+            .w_full()
+            .h(height)
             .p(px(12.))
+            .bg(cx.theme().muted)
             .child(
                 div()
                     .relative()
@@ -76,7 +121,7 @@ impl Render for ImageCropperArea {
                     .aspect_ratio(aspect_ratio)
                     .bg(cx.theme().background)
                     .child(img(crop_state.path.clone()).absolute().size_full())
-                    .child(self.render_crop_frame(cx)),
+                    .child(self.render_selection(cx)),
             )
     }
 }
