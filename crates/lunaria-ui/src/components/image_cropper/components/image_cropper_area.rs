@@ -4,18 +4,97 @@ use crate::components::image_cropper::view_model::image_cropper_view_model::Imag
 use crate::extensions::view_model_observe::observe_view;
 use gpui_kit::component::{ActiveTheme, TITLE_BAR_HEIGHT};
 use gpui_kit::{
-    Context, CursorStyle, Div, Entity, Hsla, IntoElement, ParentElement, Pixels, Point, Render,
-    Styled, Window, div, img, px, relative,
+    Canvas, Context, CursorStyle, Div, Entity, Hsla, InteractiveElement, IntoElement, MouseButton,
+    MouseDownEvent, MouseMoveEvent, MouseUpEvent, ParentElement, Pixels, Point, Render, Size,
+    Styled, Window, canvas, div, img, px, relative,
 };
+
+#[derive(Clone, Copy)]
+struct DragStartPosition {
+    // 按下鼠标时，光标在窗口中的位置
+    mouse_position: Point<Pixels>,
+    // 按下鼠标时，裁剪框中心在原图的位置
+    crop_center: (f32, f32),
+}
 
 pub struct ImageCropperArea {
     view_model: Entity<ImageCropperViewModel>,
+    drag_start_position: Option<DragStartPosition>,
 }
 
 impl ImageCropperArea {
     pub fn new(view_model: Entity<ImageCropperViewModel>, cx: &mut Context<Self>) -> Self {
         observe_view(&view_model, cx);
-        Self { view_model }
+        Self {
+            view_model,
+            drag_start_position: None,
+        }
+    }
+
+    fn drag_to(
+        &mut self,
+        mouse_position: Point<Pixels>,
+        image_preview_size: Size<Pixels>,
+        cx: &mut Context<Self>,
+    ) {
+        let Some(drag_start_position) = self.drag_start_position else {
+            return;
+        };
+
+        // 计算鼠标位移
+        let mouse_delta = mouse_position - drag_start_position.mouse_position;
+
+        self.view_model.update(cx, |view_model, cx| {
+            let (width, height) = view_model.cropper_state().image_size();
+
+            let x = drag_start_position.crop_center.0
+                + (mouse_delta.x / image_preview_size.width) * width as f32;
+            let y = drag_start_position.crop_center.1
+                + (mouse_delta.y / image_preview_size.height) * height as f32;
+
+            view_model.move_crop_center_to((x, y), cx);
+        });
+    }
+
+    fn drag_events(&self, cx: &mut Context<Self>) -> Canvas<()> {
+        let this = cx.weak_entity();
+
+        canvas(
+            |_, _, _| (),
+            move |bounds, _, window, _| {
+                let area = this.clone();
+
+                // 处理鼠标拖动事件
+                window.on_mouse_event(move |event: &MouseMoveEvent, phase, _, cx| {
+                    if !phase.capture() {
+                        return;
+                    }
+
+                    let _ = area.update(cx, |area, cx| {
+                        if event.dragging() {
+                            area.drag_to(event.position, bounds.size, cx);
+                        } else {
+                            // 左键已松开
+                            area.drag_start_position = None;
+                        }
+                    });
+                });
+
+                // 处理鼠标松开事件
+                window.on_mouse_event(move |event: &MouseUpEvent, phase, _, cx| {
+                    if !phase.capture() || event.button != MouseButton::Left {
+                        return;
+                    }
+
+                    let _ = this.update(cx, |area, cx| {
+                        area.drag_to(event.position, bounds.size, cx);
+                        area.drag_start_position = None;
+                    });
+                })
+            },
+        )
+        .absolute()
+        .inset_0()
     }
 
     fn render_corners(offset: Pixels, length: Pixels, stroke: Pixels, color: Hsla) -> Div {
@@ -71,6 +150,15 @@ impl ImageCropperArea {
             .w(relative(right - left))
             .h(relative(bottom - top))
             .cursor(CursorStyle::OpenHand)
+            .on_mouse_down(
+                MouseButton::Left,
+                cx.listener(|area, event: &MouseDownEvent, _, cx| {
+                    area.drag_start_position = Some(DragStartPosition {
+                        mouse_position: event.position,
+                        crop_center: area.view_model.read(cx).cropper_state().center,
+                    })
+                }),
+            )
             .border_1()
             .border_color(theme.ring)
             .child(
@@ -122,7 +210,8 @@ impl Render for ImageCropperArea {
                     .aspect_ratio(aspect_ratio)
                     .bg(cx.theme().background)
                     .child(img(crop_state.path.clone()).absolute().size_full())
-                    .child(self.render_selection(cx)),
+                    .child(self.render_selection(cx))
+                    .child(self.drag_events(cx)),
             )
     }
 }
