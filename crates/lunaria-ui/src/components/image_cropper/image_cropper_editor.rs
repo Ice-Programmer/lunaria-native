@@ -1,17 +1,12 @@
 use super::image_cropper_state::ImageCropperState;
+use crate::components::image_cropper::components::image_cropper_footer::ImageCropperFooter;
 use crate::components::image_cropper::image_cropper_window::FOOTER_HEIGHT;
-use crate::i18n::keys;
-use crate::i18n_text;
-use gpui_kit::base::{Disableable, v_flex};
-use gpui_kit::component::{
-    ActiveTheme, Sizable, TITLE_BAR_HEIGHT,
-    button::{Button, ButtonVariants},
-    h_flex,
-};
+use gpui_kit::base::v_flex;
+use gpui_kit::component::{ActiveTheme, TITLE_BAR_HEIGHT};
 use gpui_kit::{
-    Context, CursorStyle, Div, InteractiveElement, IntoElement, MouseButton, MouseDownEvent,
-    MouseMoveEvent, MouseUpEvent, ObjectFit, ParentElement, Pixels, Point, Render, Styled,
-    StyledImage, Window, canvas, div, img, px, relative, rgb,
+    AppContext, Context, CursorStyle, Div, Entity, InteractiveElement, IntoElement, MouseButton,
+    MouseDownEvent, ParentElement, Pixels, Point, Render, Styled, View, Window, div, img, px,
+    relative,
 };
 
 pub struct ImageCropperEditor {
@@ -19,13 +14,16 @@ pub struct ImageCropperEditor {
 
     // 按下 mouse 时的坐标 & 当前选框的中心
     drag_start_position: Option<(Point<Pixels>, (f32, f32))>,
+
+    footer: Entity<ImageCropperFooter>,
 }
 
 impl ImageCropperEditor {
-    pub fn new(state: ImageCropperState) -> Self {
+    pub fn new(state: ImageCropperState, cx: &mut Context<Self>) -> Self {
         Self {
-            image_cropper_state: state,
+            image_cropper_state: state.clone(),
             drag_start_position: None,
+            footer: cx.new(|_| ImageCropperFooter::new(state.clone())),
         }
     }
 
@@ -61,36 +59,6 @@ impl ImageCropperEditor {
             )
     }
 
-    fn render_thunmbnail_image(&self) -> Div {
-        let cropper_state = &self.image_cropper_state;
-        let (width, height) = ImageCropperState::fit(cropper_state.ratio, 40., 40.);
-        div()
-            .relative()
-            .w(px(width))
-            .h(px(height))
-            .rounded_md()
-            .overflow_hidden()
-            .child(cropper_state.picture(0., 0., (width, height)))
-    }
-
-    fn render_footer(&self, cx: &Context<Self>) -> Div {
-        h_flex()
-            .w_full()
-            .gap_2()
-            .justify_end()
-            .items_center()
-            .child(
-                Button::new("crop-cancel")
-                    .outline()
-                    .label(i18n_text!(keys::common::CANCEL, "取消")),
-            )
-            .child(
-                Button::new("crop-confirm")
-                    .primary()
-                    .label(i18n_text!(keys::common::CONFIRM, "确认")),
-            )
-    }
-
     fn render_preview_area(&self, avaiable_height: Pixels, cx: &Context<Self>) -> Div {
         let crop_state = &self.image_cropper_state;
         let (image_width, image_height) = crop_state.image_size();
@@ -122,6 +90,6 @@ impl Render for ImageCropperEditor {
         v_flex()
             .size_full()
             .child(self.render_preview_area(height, cx))
-            .child(self.render_footer(cx))
+            .child(self.footer.clone())
     }
 }

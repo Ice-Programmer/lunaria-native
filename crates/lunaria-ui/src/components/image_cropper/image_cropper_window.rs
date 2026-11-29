@@ -63,9 +63,10 @@ pub fn open(crop_state: ImageCropperState, window: &mut Window, cx: &mut Context
             title: Some("裁剪头像".into()),
             size: window_size,
             need_minimizable: false,
+            need_fps_window: false,
             ..Default::default()
         },
         cx,
-        move |_, _| ImageCropperEditor::new(crop_state),
+        move |_, cx| ImageCropperEditor::new(crop_state, cx),
     );
 }
