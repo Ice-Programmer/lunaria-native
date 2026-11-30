@@ -2,6 +2,7 @@ use crate::components::image_cropper::image_cropper_window::FOOTER_HEIGHT;
 use crate::components::image_cropper::view_model::image_cropper_view_model::ImageCropperViewModel;
 use crate::extensions::view_model_observe::observe_view;
 use gpui_kit::component::{ActiveTheme, TITLE_BAR_HEIGHT};
+use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::{
     Canvas, Context, CursorStyle, Div, Entity, Hsla, InteractiveElement, IntoElement, MouseButton,
     MouseDownEvent, MouseMoveEvent, MouseUpEvent, ParentElement, Pixels, Point, Render, Size,
@@ -12,8 +13,15 @@ use gpui_kit::{
 struct DragStartPosition {
     // 按下鼠标时，光标在窗口中的位置
     mouse_position: Point<Pixels>,
-    // 按下鼠标时，裁剪框中心在原图的位置
-    crop_center: (f32, f32),
+    target: DragTarget,
+}
+
+#[derive(Clone, Copy)]
+enum DragTarget {
+    // 按下时的裁剪框中心，单位是原图像素
+    CropFrame { center: Point<f32> },
+    // 按下时的图片左上角位置，以预览区宽高为单位
+    Image { origin: Point<f32> },
 }
 
 pub struct ImageCropperArea {
@@ -45,16 +53,27 @@ impl ImageCropperArea {
         // 计算鼠标位移
         let mouse_delta = mouse_position - drag_start_position.mouse_position;
 
-        self.view_model.update(cx, |view_model, cx| {
-            let (width, height) = view_model.cropper_state().image_size();
+        // 图片位移需要考虑当前图片缩放
+        let image_delta = Point::new(
+            mouse_delta.x / image_preview_size.width,
+            mouse_delta.y / image_preview_size.height,
+        );
 
-            let x = drag_start_position.crop_center.0
-                + (mouse_delta.x / image_preview_size.width) * width as f32;
-            let y = drag_start_position.crop_center.1
-                + (mouse_delta.y / image_preview_size.height) * height as f32;
-
-            view_model.move_crop_center_to((x, y), cx);
-        });
+        self.view_model
+            .update(cx, |view_model, cx| match drag_start_position.target {
+                DragTarget::CropFrame { center } => {
+                    // 将鼠标位移换算成原图像素，再加上按下时的裁剪框中心
+                    let (width, height) = view_model.cropper_state().image_size();
+                    let x = center.x + image_delta.x * width as f32;
+                    let y = center.y + image_delta.y * height as f32;
+                    view_model.move_crop_center_to((x, y), cx);
+                }
+                DragTarget::Image { origin } => {
+                    // 图片原点按照预览区宽高计量，乘回倍率得到预览区中的位移
+                    let preview_delta = image_delta * view_model.image_zoom();
+                    view_model.drag_image_to(origin + preview_delta, cx);
+                }
+            });
     }
 
     fn drag_events(&self, cx: &mut Context<Self>) -> Canvas<()> {
@@ -154,10 +173,22 @@ impl ImageCropperArea {
             .on_mouse_down(
                 MouseButton::Left,
                 cx.listener(|area, event: &MouseDownEvent, _, cx| {
+                    let view_model = area.view_model.read(cx);
+
+                    // 放大后，按住 Option / alt 可以从框中拖图
+                    if event.modifiers.alt && view_model.image_zoom() > 1.0 {
+                        return;
+                    }
+
+                    let (x, y) = view_model.cropper_state().center;
                     area.drag_start_position = Some(DragStartPosition {
                         mouse_position: event.position,
-                        crop_center: area.view_model.read(cx).cropper_state().center,
-                    })
+                        target: DragTarget::CropFrame {
+                            center: Point::new(x, y),
+                        },
+                    });
+
+                    cx.stop_propagation();
                 }),
             )
             .border_1()
@@ -202,10 +233,27 @@ impl ImageCropperArea {
             .top(relative(origin_position.y))
             .w(relative(zoom))
             .h(relative(zoom))
+            .when(zoom > 1.0, |image| image.cursor(CursorStyle::OpenHand))
             .bg(cx.theme().background)
             .child(img(cropper_state.path.clone()).absolute().size_full())
             .child(self.render_selection(cx))
             .child(self.drag_events(cx))
+            .on_mouse_down(
+                MouseButton::Left,
+                cx.listener(|area, event: &MouseDownEvent, _, cx| {
+                    let view_model = area.view_model.read(cx);
+                    if view_model.image_zoom() == 1.0 {
+                        return;
+                    }
+
+                    area.drag_start_position = Some(DragStartPosition {
+                        mouse_position: event.position,
+                        target: DragTarget::Image {
+                            origin: view_model.relative_image_origin_position(),
+                        },
+                    })
+                }),
+            )
     }
 }
 

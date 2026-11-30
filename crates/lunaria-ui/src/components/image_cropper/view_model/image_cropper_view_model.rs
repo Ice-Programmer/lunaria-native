@@ -117,4 +117,28 @@ impl ImageCropperViewModel {
 
         cx.notify();
     }
+
+    pub fn drag_image_to(&mut self, target: Point<f32>, cx: &mut Context<Self>) {
+        let zoom = self.image_zoom;
+        if zoom <= 1.0 {
+            return;
+        }
+
+        // 图片碰到预览区边缘时停止，避免拖到空白外面
+        let origin = Point::new(
+            target.x.clamp(1.0 - zoom, 0.0),
+            target.y.clamp(1.0 - zoom, 0.0),
+        );
+
+        // 用实际移动距离反推原图选区，拖到边缘后停住
+        let delta = (self.image_origin_position - origin) / zoom;
+        let (width, height) = self.cropper_state.image_size();
+        let (x, y) = self.cropper_state.center;
+
+        self.image_origin_position = origin;
+        self.cropper_state
+            .move_crop_center_to(x + delta.x * width as f32, y + delta.y * height as f32);
+
+        cx.notify();
+    }
 }
