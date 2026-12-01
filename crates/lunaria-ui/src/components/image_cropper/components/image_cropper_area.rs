@@ -8,6 +8,7 @@ use gpui_kit::{
     MouseDownEvent, MouseMoveEvent, MouseUpEvent, ParentElement, Pixels, Point, Render, Size,
     Styled, Window, canvas, div, hsla, img, px, relative,
 };
+use crate::components::image_cropper::image_cropper_state::ImageCropperState;
 
 #[derive(Clone, Copy)]
 enum CropCorner {
@@ -204,13 +205,18 @@ impl ImageCropperArea {
     fn render_selection(&self, cx: &Context<Self>) -> Div {
         let cropper_state = self.view_model.read(cx).cropper_state();
         let (image_width, image_height) = cropper_state.image_size();
-        let (x, y, width, height) = cropper_state.rect();
+        let (width, height) = (image_width as f32, image_height as f32);
+        let (fit_width, fit_height) = ImageCropperState::fit(cropper_state.ratio, width, height);
 
-        // 遮罩和选框共用这四条边，单位是整张图片的比例。
-        let left = x as f32 / image_width as f32;
-        let right = (x + width) as f32 / image_width as f32;
-        let top = y as f32 / image_height as f32;
-        let bottom = (y + height) as f32 / image_height as f32;
+        // 选框占整张图片的比例，绘制时保留小数
+        let frame_width = (fit_width / cropper_state.zoom / width).min(1.0);
+        let frame_height = (fit_height / cropper_state.zoom / height).min(1.0);
+        let (center_x, center_y) = cropper_state.center;
+
+        let left = (center_x / width - frame_width / 2.0).clamp(0.0, 1.0 - frame_width);
+        let top = (center_y / height - frame_height / 2.0).clamp(0.0, 1.0 - frame_height);
+        let right = left + frame_width;
+        let bottom = top + frame_height;
 
         let mask = |x: f32, y: f32, width: f32, height: f32| {
             div()
