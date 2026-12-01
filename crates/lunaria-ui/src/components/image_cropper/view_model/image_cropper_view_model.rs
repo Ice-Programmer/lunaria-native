@@ -141,4 +141,97 @@ impl ImageCropperViewModel {
 
         cx.notify();
     }
+
+    pub fn resize_crop_from_corner(
+        &mut self,
+        direction: Point<f32>,
+        current_zoom: f32,
+        delta: Point<f32>,
+        cx: &mut Context<Self>,
+    ) {
+        const MIN_FRAME_FRACTION: f32 = 0.25;
+
+        let cropper_state = &mut self.cropper_state;
+
+        // 取出当前选区的对角，后面用它计算新中心
+        let (x, y, crop_width, crop_height) = cropper_state.rect();
+
+        let anchor = Point::new(
+            if direction.x < 0.0 { x + crop_width } else { x } as f32,
+            if direction.y < 0.0 {
+                y + crop_height
+            } else {
+                y
+            } as f32,
+        );
+
+        // 获取指定宽高比能放进整张原图的最大选区
+        let (image_width, image_height) = cropper_state.image_size();
+        let (fit_width, fit_height) =
+            ImageCropperState::fit(cropper_state.ratio, image_width as f32, image_height as f32);
+
+        let dx = direction.x * fit_width / current_zoom;
+        let dy = direction.y * fit_height / current_zoom;
+
+        // 获取鼠标延对角线的位移，让宽、高共用一个缩放比例
+        let drag_scale = 1.0 + (delta.x * dx + delta.y * dy) / (dx * dx + dy * dy);
+
+        // 沿一个轴计算，从固定角刀可见图片边缘还有多少原图像素
+        let available_length = |fixed_anchor: f32, origin: f32, length: u32, sign: f32| {
+            // 向右或向下拖拽，取预览区末端 1
+            // 向左或向上拖拽，取起点 0
+            let view_edge = if sign > 0.0 { 1.0 } else { 0.0 };
+
+            let image_edge = (view_edge - origin) / self.image_zoom * length as f32;
+
+            (image_edge - fixed_anchor) * sign
+        };
+
+        let room_x = available_length(
+            anchor.x,
+            self.image_origin_position.x,
+            image_width,
+            direction.x,
+        );
+
+        let room_y = available_length(
+            anchor.y,
+            self.image_origin_position.y,
+            image_height,
+            direction.y,
+        );
+
+        let max_scale = (room_x / dx.abs()).min(room_y / dy.abs());
+        if max_scale <= 0.0 {
+            return;
+        }
+
+        let min_scale = (MIN_FRAME_FRACTION * current_zoom / self.image_zoom)
+            .min(1.0)
+            .min(max_scale);
+
+        // 空间不足时，图片边界优先
+        let scale = drag_scale.clamp(min_scale, max_scale);
+
+        // 选区宽度 = 适配宽度 / 选区倍率
+        // 倍率为 1 时，选区已经达到原图容纳的最大尺寸
+        let next_zoom = (current_zoom / scale).max(1.0);
+
+        // 拖到边界之后接着移动鼠标
+        if next_zoom == cropper_state.zoom {
+            return;
+        }
+
+        cropper_state.zoom = next_zoom;
+
+        // 使用最终裁剪时实际采用的整数宽高，防止连续拖动时对角发生像素偏移
+        let (new_width, new_height) = cropper_state.crop_size();
+
+        cropper_state.move_crop_center_to(
+            anchor.x + direction.x * new_width as f32 / 2.0,
+            anchor.y + direction.y * new_height as f32 / 2.0,
+        );
+
+        cx.notify();
+    }
 }

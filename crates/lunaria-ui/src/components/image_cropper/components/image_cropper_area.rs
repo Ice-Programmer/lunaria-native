@@ -6,8 +6,33 @@ use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::{
     Canvas, Context, CursorStyle, Div, Entity, Hsla, InteractiveElement, IntoElement, MouseButton,
     MouseDownEvent, MouseMoveEvent, MouseUpEvent, ParentElement, Pixels, Point, Render, Size,
-    Styled, Window, canvas, div, img, px, relative,
+    Styled, Window, canvas, div, hsla, img, px, relative,
 };
+
+#[derive(Clone, Copy)]
+enum CropCorner {
+    TopLeft,
+    TopRight,
+    BottomLeft,
+    BottomRight,
+}
+
+impl CropCorner {
+    fn direction(self) -> Point<f32> {
+        match self {
+            Self::TopLeft => Point::new(-1., -1.),
+            Self::TopRight => Point::new(1., -1.),
+            Self::BottomLeft => Point::new(-1., 1.),
+            Self::BottomRight => Point::new(1., 1.),
+        }
+    }
+}
+
+#[derive(Clone, Copy)]
+enum FramePart {
+    Body,
+    Corner(CropCorner),
+}
 
 #[derive(Clone, Copy)]
 struct DragStartPosition {
@@ -19,9 +44,18 @@ struct DragStartPosition {
 #[derive(Clone, Copy)]
 enum DragTarget {
     // 按下时的裁剪框中心，单位是原图像素
-    CropFrame { center: Point<f32> },
+    CropFrame {
+        center: Point<f32>,
+    },
     // 按下时的图片左上角位置，以预览区宽高为单位
-    Image { origin: Point<f32> },
+    Image {
+        origin: Point<f32>,
+    },
+    // 处理裁剪框角的缩放
+    CropCorner {
+        corner: CropCorner,
+        current_zoom: f32,
+    },
 }
 
 pub struct ImageCropperArea {
@@ -67,6 +101,17 @@ impl ImageCropperArea {
                     let x = center.x + image_delta.x * width as f32;
                     let y = center.y + image_delta.y * height as f32;
                     view_model.move_crop_center_to((x, y), cx);
+                }
+                DragTarget::CropCorner {
+                    corner,
+                    current_zoom,
+                } => {
+                    let (width, height) = view_model.cropper_state().image_size();
+
+                    let delta =
+                        Point::new(image_delta.x * width as f32, image_delta.y * height as f32);
+
+                    view_model.resize_crop_from_corner(corner.direction(), current_zoom, delta, cx);
                 }
                 DragTarget::Image { origin } => {
                     // 图片原点按照预览区宽高计量，乘回倍率得到预览区中的位移
@@ -117,33 +162,49 @@ impl ImageCropperArea {
         .inset_0()
     }
 
-    fn render_corners(offset: Pixels, length: Pixels, stroke: Pixels, color: Hsla) -> Div {
-        let corner = || div().absolute().size(length).border_color(color);
+    fn corner_handle(corner: CropCorner, outline: Hsla, fill: Hsla) -> Div {
+        let direction = corner.direction();
+        let left = direction.x < 0.0;
+        let top = direction.y < 0.0;
+
+        // 每个 L 型由两条相邻的边组成，且为双层结构
+        let stroke = |inset: Pixels, width: Pixels, color: Hsla| {
+            div()
+                .absolute()
+                .inset(inset)
+                .border_color(color)
+                .when(left, |el| el.border_l(width))
+                .when(!left, |el| el.border_r(width))
+                .when(top, |el| el.border_t(width))
+                .when(!top, |el| el.border_b(width))
+        };
+
+        let offset = px(-2.0);
+
         div()
             .absolute()
-            .inset(offset)
-            .child(corner().top_0().left_0().border_t(stroke).border_l(stroke))
-            .child(corner().top_0().right_0().border_t(stroke).border_r(stroke))
-            .child(
-                corner()
-                    .bottom_0()
-                    .left_0()
-                    .border_b(stroke)
-                    .border_l(stroke),
-            )
-            .child(
-                corner()
-                    .bottom_0()
-                    .right_0()
-                    .border_b(stroke)
-                    .border_r(stroke),
-            )
+            .size(px(22.))
+            .max_w(relative(0.5))
+            .max_h(relative(0.5))
+            .when(left, |el| el.left(offset))
+            .when(!left, |el| el.right(offset))
+            .when(top, |el| el.top(offset))
+            .when(!top, |el| el.bottom(offset))
+            // 左上、右下用 ↖↘ 指针，右上、左下用 ↗↙ 指针
+            .when(left == top, |el| {
+                el.cursor(CursorStyle::ResizeUpLeftDownRight)
+            })
+            .when(left != top, |el| {
+                el.cursor(CursorStyle::ResizeUpRightDownLeft)
+            })
+            .child(stroke(px(0.), px(6.), outline))
+            .child(stroke(px(1.), px(4.), fill))
     }
 
     fn render_selection(&self, cx: &Context<Self>) -> Div {
-        let crop = self.view_model.read(cx).cropper_state();
-        let (image_width, image_height) = crop.image_size();
-        let (x, y, width, height) = crop.rect();
+        let cropper_state = self.view_model.read(cx).cropper_state();
+        let (image_width, image_height) = cropper_state.image_size();
+        let (x, y, width, height) = cropper_state.rect();
 
         // 遮罩和选框共用这四条边，单位是整张图片的比例。
         let left = x as f32 / image_width as f32;
@@ -151,8 +212,6 @@ impl ImageCropperArea {
         let top = y as f32 / image_height as f32;
         let bottom = (y + height) as f32 / image_height as f32;
 
-        let theme = cx.theme();
-        let mask_color = theme.overlay.alpha(0.5);
         let mask = |x: f32, y: f32, width: f32, height: f32| {
             div()
                 .absolute()
@@ -160,7 +219,14 @@ impl ImageCropperArea {
                 .top(relative(y))
                 .w(relative(width))
                 .h(relative(height))
-                .bg(mask_color)
+                .bg(cx.theme().overlay.alpha(0.5))
+        };
+
+        // 监听剪裁框四角事件
+        let listen = |part: FramePart| {
+            cx.listener(move |area, event: &MouseDownEvent, _, cx| {
+                area.start_frame_drag(part, event, cx);
+            })
         };
 
         let frame = div()
@@ -170,45 +236,29 @@ impl ImageCropperArea {
             .w(relative(right - left))
             .h(relative(bottom - top))
             .cursor(CursorStyle::OpenHand)
-            .on_mouse_down(
-                MouseButton::Left,
-                cx.listener(|area, event: &MouseDownEvent, _, cx| {
-                    let view_model = area.view_model.read(cx);
-
-                    // 放大后，按住 Option / alt 可以从框中拖图
-                    if event.modifiers.alt && view_model.image_zoom() > 1.0 {
-                        return;
-                    }
-
-                    let (x, y) = view_model.cropper_state().center;
-                    area.drag_start_position = Some(DragStartPosition {
-                        mouse_position: event.position,
-                        target: DragTarget::CropFrame {
-                            center: Point::new(x, y),
-                        },
-                    });
-
-                    cx.stop_propagation();
-                }),
-            )
+            .on_mouse_down(MouseButton::Left, listen(FramePart::Body))
             .border_1()
-            .border_color(theme.ring)
+            .border_color(cx.theme().ring)
             .child(
                 div()
                     .absolute()
                     .inset_0()
                     .border_1()
-                    .border_color(theme.background)
-                    .child(div().size_full().border_1().border_color(theme.ring)),
+                    .border_color(cx.theme().background)
+                    .child(div().size_full().border_1().border_color(cx.theme().ring)),
             )
-            // 先画描边，再把蓝灰色主体四周各收进 1px。
-            .child(Self::render_corners(
-                px(-2.),
-                px(22.),
-                px(6.),
-                theme.background,
-            ))
-            .child(Self::render_corners(px(-1.), px(20.), px(4.), theme.ring));
+            .children(
+                [
+                    CropCorner::TopLeft,
+                    CropCorner::TopRight,
+                    CropCorner::BottomLeft,
+                    CropCorner::BottomRight,
+                ]
+                .map(|corner| {
+                    Self::corner_handle(corner, cx.theme().background, cx.theme().ring)
+                        .on_mouse_down(MouseButton::Left, listen(FramePart::Corner(corner)))
+                }),
+            );
 
         div()
             .absolute()
@@ -254,6 +304,42 @@ impl ImageCropperArea {
                     })
                 }),
             )
+    }
+
+    fn start_frame_drag(
+        &mut self,
+        part: FramePart,
+        event: &MouseDownEvent,
+        cx: &mut Context<Self>,
+    ) {
+        let view_model = self.view_model.read(cx);
+
+        if event.modifiers.alt && view_model.image_zoom() > 1.0 {
+            return;
+        }
+
+        let cropper_state = view_model.cropper_state();
+
+        let target = match part {
+            FramePart::Body => {
+                let (x, y) = cropper_state.center;
+
+                DragTarget::CropFrame {
+                    center: Point::new(x, y),
+                }
+            }
+            FramePart::Corner(corner) => DragTarget::CropCorner {
+                corner,
+                current_zoom: cropper_state.zoom,
+            },
+        };
+
+        self.drag_start_position = Some(DragStartPosition {
+            mouse_position: event.position,
+            target,
+        });
+
+        cx.stop_propagation();
     }
 }
 

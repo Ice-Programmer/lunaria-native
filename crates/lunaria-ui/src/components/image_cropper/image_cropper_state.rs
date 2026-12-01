@@ -68,7 +68,7 @@ impl ImageCropperState {
 
     /// 计算当前裁剪框覆盖了「原图」多少像素
     /// 例如 1200 x 800 按照 ratio(1, 1) 取 800 x 800，若放大 2 倍取 400 x 400
-    fn crop_size(&self) -> (u32, u32) {
+    pub fn crop_size(&self) -> (u32, u32) {
         let image_width = self.image.width();
         let image_height = self.image.height();
 
