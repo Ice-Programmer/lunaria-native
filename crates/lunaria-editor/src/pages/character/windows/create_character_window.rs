@@ -70,6 +70,7 @@ impl CreateCharacterWindow {
             Form::new()
                 .child(
                     Field::new()
+                        .required(true)
                         .label(i18n_text!(
                             keys::editor::character_page::CHARACTER_NAME,
                             "角色名称"
@@ -78,6 +79,7 @@ impl CreateCharacterWindow {
                 )
                 .child(
                     Field::new()
+                        .required(true)
                         .label(i18n_text!(
                             keys::editor::character_page::CHARACTER_CODE,
                             "角色 Code"
