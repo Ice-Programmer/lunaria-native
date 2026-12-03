@@ -83,3 +83,4 @@ editor:
       title: "Create character"
       character_name_placeholder: "e.g. Sorakado Kuma"
       character_code_placeholder: "e.g. sorakado_kuma"
+      character_avatar: "Character Avatar"

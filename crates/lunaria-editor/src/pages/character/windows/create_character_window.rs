@@ -125,9 +125,14 @@ impl Render for CreateCharacterWindow {
             .gap_2()
             .child(
                 h_flex()
-                    .items_end()
+                    .items_start()
                     .gap_2()
-                    .child(self.character_avatar.clone())
+                    .child(
+                        v_flex()
+                            .text_sm()
+                            .child(i18n_text!(keys::editor::character_page::create_character_window::CHARACTER_AVATAR, "角色头像"))
+                            .child(self.character_avatar.clone()),
+                    )
                     .child(self.render_form()),
             )
             .child(self.render_description())

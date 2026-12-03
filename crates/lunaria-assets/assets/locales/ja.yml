@@ -83,3 +83,4 @@ editor:
       title: "キャラを作成"
       character_name_placeholder: "例: 空門くま"
       character_code_placeholder: "例: sorakado_kuma"
+      character_avatar: "アイコン"
