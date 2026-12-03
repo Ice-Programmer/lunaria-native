@@ -11,9 +11,7 @@ pub struct ImageCropperEditor {
 }
 
 impl ImageCropperEditor {
-    pub fn new(state: ImageCropperState, cx: &mut Context<Self>) -> Self {
-        let view_model = cx.new(|_| ImageCropperViewModel::new(state));
-
+    pub fn new(view_model: Entity<ImageCropperViewModel>, cx: &mut Context<Self>) -> Self {
         Self {
             cropper_area: cx.new(|cx| ImageCropperArea::new(view_model.clone(), cx)),
             cropper_footer: cx.new(|cx| ImageCropperFooter::new(view_model, cx)),

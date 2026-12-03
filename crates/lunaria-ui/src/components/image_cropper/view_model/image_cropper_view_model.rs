@@ -1,22 +1,25 @@
+use crate::components::image_cropper::image_cropper::ImageCropper;
 use crate::components::image_cropper::image_cropper_state::ImageCropperState;
-use gpui_kit::{Context, Point};
+use gpui_kit::{Context, Entity, Point};
 
 pub struct ImageCropperViewModel {
     cropper_state: ImageCropperState,
     image_zoom: f32,
     // 图片左上角相对预览区的位置
     image_origin_position: Point<f32>,
+    avatar_entry: Entity<ImageCropper>,
 }
 
 impl ImageCropperViewModel {
     pub const ZOOM_STEP: f32 = 0.25;
     pub const MAX_IMAGE_ZOOM: f32 = 4.0;
 
-    pub fn new(cropper_state: ImageCropperState) -> Self {
+    pub fn new(cropper_state: ImageCropperState, avatar_entry: Entity<ImageCropper>) -> Self {
         Self {
             cropper_state,
             image_zoom: 1.0,
             image_origin_position: Point::new(0.0, 0.0),
+            avatar_entry,
         }
     }
 
@@ -30,6 +33,13 @@ impl ImageCropperViewModel {
 
     pub fn relative_image_origin_position(&self) -> Point<f32> {
         self.image_origin_position
+    }
+
+    pub fn confrim(&self, cx: &mut Context<Self>) {
+        let cropper_state = self.cropper_state().clone();
+        self.avatar_entry.update(cx, |entry, cx| {
+            entry.confirm_crop(cropper_state, cx);
+        })
     }
 
     pub fn move_crop_center_to(&mut self, (x, y): (f32, f32), cx: &mut Context<Self>) {

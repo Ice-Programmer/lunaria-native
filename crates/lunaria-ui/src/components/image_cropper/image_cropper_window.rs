@@ -1,10 +1,13 @@
 use crate::components::image_cropper::image_cropper::ImageCropper;
 use crate::components::image_cropper::image_cropper_editor::ImageCropperEditor;
 use crate::components::image_cropper::image_cropper_state::ImageCropperState;
+use crate::components::image_cropper::view_model::image_cropper_view_model::ImageCropperViewModel;
+use crate::i18n::keys;
+use crate::i18n_text;
 use crate::window::custom_window;
 use crate::window::custom_window::WindowConfig;
 use gpui_kit::component::TITLE_BAR_HEIGHT;
-use gpui_kit::{App, Context, Pixels, Size, Window, px, size};
+use gpui_kit::{App, AppContext, Context, Pixels, Size, Window, px, size};
 
 pub(crate) const FOOTER_HEIGHT: Pixels = px(56.);
 const MIN_PREVIEW_LONG_EDGE: f32 = 640.0;
@@ -56,17 +59,26 @@ fn calculate_crop_window_size(
 
 pub fn open(crop_state: ImageCropperState, window: &mut Window, cx: &mut Context<ImageCropper>) {
     let window_size = calculate_crop_window_size(crop_state.image_size(), window, cx);
+    let avatar_entry = cx.entity();
 
     custom_window::open(
         cx.entity_id(),
         WindowConfig {
-            title: Some("裁剪头像".into()),
+            title: Some(i18n_text!(
+                keys::common::image_cropper::CROP_IMAGE,
+                "裁剪头像"
+            )),
             size: window_size,
             need_minimizable: false,
             need_fps_window: false,
             ..Default::default()
         },
         cx,
-        move |_, cx| ImageCropperEditor::new(crop_state, cx),
+        move |_, cx| {
+            ImageCropperEditor::new(
+                cx.new(|cx| ImageCropperViewModel::new(crop_state, avatar_entry)),
+                cx,
+            )
+        },
     );
 }

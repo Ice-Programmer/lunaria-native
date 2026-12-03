@@ -89,12 +89,18 @@ impl ImageCropperFooter {
             .child(
                 CustomButton::new("crop-cancel")
                     .outline()
-                    .label(i18n_text!(keys::common::CANCEL, "取消")),
+                    .label(i18n_text!(keys::common::CANCEL, "取消"))
+                    .on_click(|_, window, _| window.remove_window()),
             )
             .child(
                 CustomButton::new("crop-confirm")
                     .primary()
-                    .label(i18n_text!(keys::common::CONFIRM, "确认")),
+                    .label(i18n_text!(keys::common::CONFIRM, "确认"))
+                    .on_click(cx.listener(|this, _, window, cx| {
+                        this.view_model
+                            .update(cx, |view_model, cx| view_model.confrim(cx));
+                        window.remove_window();
+                    })),
             )
     }
 }

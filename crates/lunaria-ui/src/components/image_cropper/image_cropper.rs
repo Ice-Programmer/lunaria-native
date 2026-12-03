@@ -1,10 +1,12 @@
 use crate::components::custom_notification::Notification;
 use crate::components::image_cropper::image_cropper_state::ImageCropperState;
 use crate::components::image_cropper::image_cropper_window;
+use crate::i18n::keys;
+use crate::i18n_text;
 use anyhow::Result;
 use gpui_kit::component::button::Button;
 use gpui_kit::component::{ActiveTheme, Icon, IconName, WindowExt, v_flex};
-use gpui_kit::{Context, IntoElement, ParentElement, Render, Styled, Window, div, px};
+use gpui_kit::{Context, IntoElement, ParentElement, Render, Styled, View, Window, div, px};
 use rfd::AsyncFileDialog;
 use std::path::{Path, PathBuf};
 
@@ -81,6 +83,11 @@ impl ImageCropper {
             Some(file.path().to_path_buf())
         }
     }
+
+    pub fn confirm_crop(&mut self, crop: ImageCropperState, cx: &mut Context<Self>) {
+        self.confirmed_crop_state = Some(crop);
+        cx.notify();
+    }
 }
 
 impl Render for ImageCropper {
@@ -89,6 +96,24 @@ impl Render for ImageCropper {
         let height = self.props.height;
         let width = height * rw as f32 / rh as f32;
 
+        let content = match &self.confirmed_crop_state {
+            Some(cropper_state) => div()
+                .relative()
+                .size_full()
+                .overflow_hidden()
+                .child(cropper_state.picture(0.0, 0.0, (width, height))),
+
+            None => v_flex()
+                .items_center()
+                .gap_1()
+                .text_color(cx.theme().muted_foreground)
+                .child(Icon::new(IconName::Plus))
+                .child(div().text_xs().child(i18n_text!(
+                    keys::common::image_cropper::UPLOAD_IMAGE,
+                    "上传图片"
+                ))),
+        };
+
         v_flex().items_center().gap_1().child(
             Button::new("avatar-entry")
                 .outline()
@@ -96,14 +121,7 @@ impl Render for ImageCropper {
                 .h(px(width))
                 .p_0()
                 .on_click(cx.listener(|this, _, window, cx| this.edit(window, cx)))
-                .child(
-                    v_flex()
-                        .items_center()
-                        .gap_1()
-                        .text_color(cx.theme().muted_foreground)
-                        .child(Icon::new(IconName::Plus))
-                        .child(div().text_xs().child("上传头像")),
-                ),
+                .child(content),
         )
     }
 }

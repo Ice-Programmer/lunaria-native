@@ -10,6 +10,9 @@ common:
   operation: "Operation"
   description: "Description"
   confirm: "Confirm"
+  image_cropper:
+    upload_image: "Upload Image"
+    crop_image: "Crop Image"
 
 launcher:
   subtitle: "Visual Novel Studio"
