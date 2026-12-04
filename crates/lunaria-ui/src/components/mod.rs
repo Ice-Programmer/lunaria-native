@@ -5,3 +5,4 @@ pub mod custom_notification;
 pub mod placeholder;
 pub mod title_bar_padding;
 pub mod image_cropper;
+pub mod custom_field;

@@ -7,6 +7,7 @@ use gpui_kit::{
     App, AppContext, Context, Div, Entity, IntoElement, ParentElement, Render, Styled, Window, div,
     px, rems, size,
 };
+use lunaria_ui::components::custom_field::CustomField;
 use lunaria_ui::components::custom_input::CustomInput;
 use lunaria_ui::components::image_cropper::image_cropper::{ImageCropper, ImageProps};
 use lunaria_ui::extensions::input_18n::InputI18nExt;
@@ -78,15 +79,25 @@ impl CreateCharacterWindow {
                         .child(CustomInput::new(&self.character_name).id("character-name")),
                 )
                 .child(
-                    Field::new()
+                    CustomField::new()
                         .required(true)
                         .label(i18n_text!(
                             keys::editor::character_page::CHARACTER_CODE,
                             "角色 Code"
                         ))
+                        .tooltip(i18n_text!(keys::editor::character_page::create_character_window::CHARACTER_CODE_HELP, "用于在脚本中快速定位角色的标识"))
                         .child(CustomInput::new(&self.character_code).id("character-code")),
                 ),
         )
+    }
+    fn render_avatar(&self) -> Div {
+        v_flex()
+            .text_sm()
+            .child(i18n_text!(
+                keys::editor::character_page::create_character_window::CHARACTER_AVATAR,
+                "角色头像",
+            ))
+            .child(self.character_avatar.clone())
     }
 
     fn render_description(&self) -> Div {
@@ -119,7 +130,7 @@ impl CreateCharacterWindow {
 }
 
 impl Render for CreateCharacterWindow {
-    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+    fn render(&mut self, _window: &mut Window, _cx: &mut Context<Self>) -> impl IntoElement {
         v_flex()
             .px_6()
             .pb_3()
@@ -129,12 +140,7 @@ impl Render for CreateCharacterWindow {
                 h_flex()
                     .items_start()
                     .gap_2()
-                    .child(
-                        v_flex()
-                            .text_sm()
-                            .child(i18n_text!(keys::editor::character_page::create_character_window::CHARACTER_AVATAR, "角色头像"))
-                            .child(self.character_avatar.clone()),
-                    )
+                    .child(self.render_avatar())
                     .child(self.render_form()),
             )
             .child(self.render_description())

@@ -83,4 +83,5 @@ editor:
       title: "创建角色"
       character_name_placeholder: "例如：空門くま"
       character_code_placeholder: "例如：sorakado_kuma"
+      character_code_help: "用于在脚本中快速定位角色的标识"
       character_avatar: "角色头像"
