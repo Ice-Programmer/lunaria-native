@@ -3,15 +3,20 @@ use std::{
     sync::Arc,
 };
 
-use anyhow::{Context, Result};
-use tokio::sync::RwLock;
-
 use crate::app_database::AppDatabase;
 use crate::project::database::ProjectDatabase;
+use anyhow::{Context, Result};
+use lunaria_core::project::Project;
+use tokio::sync::RwLock;
+
+pub struct CurretProject {
+    project: Project,
+    database: Arc<ProjectDatabase>,
+}
 
 pub struct DatabaseManager {
     app_database: AppDatabase,
-    current_project: RwLock<Option<Arc<ProjectDatabase>>>,
+    current_project: RwLock<Option<CurretProject>>,
 }
 
 impl DatabaseManager {
@@ -36,15 +41,32 @@ impl DatabaseManager {
         self.app_database.connection()
     }
 
-    pub(crate) async fn set_current_project(&self, project: ProjectDatabase) {
-        *self.current_project.write().await = Some(Arc::new(project));
+    pub(crate) async fn set_current_project(
+        &self,
+        project: Project,
+        project_database: ProjectDatabase,
+    ) {
+        *self.current_project.write().await = Some(CurretProject {
+            project,
+            database: Arc::new(project_database),
+        });
     }
 
-    pub(crate) async fn current_project(&self) -> Result<Arc<ProjectDatabase>> {
+    pub(crate) async fn current_project_database(&self) -> Result<Arc<ProjectDatabase>> {
         self.current_project
             .read()
             .await
-            .clone()
+            .as_ref()
+            .map(|current_project| Arc::clone(&current_project.database))
+            .context("no project is open")
+    }
+
+    pub(crate) async fn current_project(&self) -> Result<Project> {
+        self.current_project
+            .read()
+            .await
+            .as_ref()
+            .map(|current| current.project.clone())
             .context("no project is open")
     }
 }

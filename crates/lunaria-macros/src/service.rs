@@ -1,23 +1,36 @@
 use proc_macro::TokenStream;
 use quote::quote;
-use syn::ItemStruct;
+use syn::{Error, Fields, ItemStruct};
 
 pub(super) fn expand(_args: TokenStream, item: TokenStream) -> syn::Result<TokenStream> {
     let struct_info: ItemStruct = syn::parse(item)?;
     // 获取 struct 名称
-    let name = &struct_info.ident;
+    let struct_name = &struct_info.ident;
 
+    // 获取 struct 中字段信息
+    let Fields::Named(fields) = &struct_info.fields else {
+        return Err(Error::new_spanned(&struct_info, "expected named fields"));
+    };
+
+    let initializers = fields.named.iter().map(|field| {
+        let field_name = &field.ident;
+        let field_type = &field.ty;
+
+        quote! {
+            #field_name: <#field_type as lunaria_di::BuildService<C>>::build(cx)?
+        }
+    });
 
     let quote = quote! {
         #struct_info
 
-        impl<C> ::lunaria_di::BuildService<C> for #name
-        where
-            C: ::lunaria_di::RepositoryResolver,
+        impl<C: ::lunaria_di::RepositoryResolver> ::lunaria_di::BuildService<C>
+            for #struct_name
         {
             fn build(cx: &C) -> ::anyhow::Result<Self> {
-                let repository = cx.current_repository()?;
-                Ok(Self::new(repository))
+                Ok(Self {
+                    #(#initializers),*
+                })
             }
         }
     };

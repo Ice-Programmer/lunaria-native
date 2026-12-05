@@ -81,15 +81,19 @@ impl ProjectRepository for Repository {
             }
         };
 
-        self.databases.set_current_project(project_database).await;
-
-        Ok(Project::new(
+        let project = Project::new(
             record.id,
             record.project_name,
             PathBuf::from(record.project_path),
             record.created_at,
             record.last_opened_at,
-        ))
+        );
+
+        self.databases
+            .set_current_project(project.clone(), project_database)
+            .await;
+
+        Ok(project)
     }
 
     async fn open(&self, path: PathBuf) -> Result<Project> {
@@ -110,15 +114,19 @@ impl ProjectRepository for Repository {
             .save_recent_project(&metadata.name, project_path, metadata.created_at, timestamp)
             .await?;
 
-        self.databases.set_current_project(project_database).await;
-
-        Ok(Project::new(
+        let project = Project::new(
             record.id,
             record.project_name,
             PathBuf::from(record.project_path),
             record.created_at,
             record.last_opened_at,
-        ))
+        );
+
+        self.databases
+            .set_current_project(project.clone(), project_database)
+            .await;
+
+        Ok(project)
     }
 
     async fn list_recent(&self) -> Result<Vec<Project>> {
@@ -140,5 +148,8 @@ impl ProjectRepository for Repository {
                 )
             })
             .collect())
+    }
+    async fn current_project(&self) -> Result<Project> {
+        self.databases.current_project().await
     }
 }

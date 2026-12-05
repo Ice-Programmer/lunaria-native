@@ -22,7 +22,7 @@ impl Repository {
 #[repository(key = SourceKind::Local)]
 impl CharacterRepository for Repository {
     async fn create(&self, character: Character) -> Result<()> {
-        let project_db = self.databases.current_project().await?;
+        let project_db = self.databases.current_project_database().await?;
 
         model::ActiveModel::try_from(character)?
             .insert(&project_db.connection)
@@ -32,7 +32,7 @@ impl CharacterRepository for Repository {
     }
 
     async fn list(&self) -> Result<Vec<Character>> {
-        let project_db = self.databases.current_project().await?;
+        let project_db = self.databases.current_project_database().await?;
 
         let character_list = model::Entity::find()
             .order_by_id_asc()

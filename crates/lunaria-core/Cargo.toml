@@ -9,3 +9,5 @@ async-trait.workspace = true
 serde.workspace = true
 lunaria-di.workspace = true
 lunaria-i18n.workspace = true
+tokio.workspace = true
+tempfile.workspace = true

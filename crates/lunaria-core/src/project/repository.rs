@@ -10,4 +10,6 @@ pub trait ProjectRepository: Send + Sync {
     async fn open(&self, path: PathBuf) -> Result<Project>;
 
     async fn list_recent(&self) -> Result<Vec<Project>>;
+    
+    async fn current_project(&self) -> Result<Project>;
 }

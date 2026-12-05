@@ -1,14 +1,14 @@
 use anyhow::{Result, bail};
 use lunaria_i18n::{i18n_text, keys};
 
-pub struct CrateCharacterDTO {
+pub struct CreateCharacterDTO {
     pub character_name: String,
     pub character_code: String,
     pub description: String,
     pub character_avatar: Option<Vec<u8>>,
 }
 
-impl CrateCharacterDTO {
+impl CreateCharacterDTO {
     pub fn new(
         character_name: String,
         character_code: String,

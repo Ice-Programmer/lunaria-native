@@ -33,4 +33,8 @@ impl ProjectService {
     pub async fn open(&self, path: PathBuf) -> Result<Project> {
         self.repository.open(path).await
     }
+
+    pub async fn current(&self) -> Result<Project> {
+        self.repository.current_project().await
+    }
 }
