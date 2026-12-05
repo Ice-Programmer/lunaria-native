@@ -1,5 +1,5 @@
-use anyhow::{ensure, Result, bail};
-use lunaria_i18n::i18n_text;
+use anyhow::{Result, bail};
+use lunaria_i18n::{i18n_text, keys};
 
 pub struct CrateCharacterDTO {
     pub character_name: String,
@@ -21,5 +21,23 @@ impl CrateCharacterDTO {
             description,
             character_avatar,
         }
+    }
+
+    pub fn validate(&self) -> Result<()> {
+        if self.character_name.is_empty() {
+            bail!(i18n_text!(
+                keys::error::character::CHARACTER_NAME_EMPTY,
+                "角色名称不能为空"
+            ))
+        }
+
+        if self.character_code.is_empty() {
+            bail!(i18n_text!(
+                keys::error::character::CHARACTER_CODE_EMPTY,
+                "角色 Code 不能为空"
+            ))
+        }
+
+        Ok(())
     }
 }

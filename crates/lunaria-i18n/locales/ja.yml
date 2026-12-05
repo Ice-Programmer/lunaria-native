@@ -85,3 +85,9 @@ editor:
       character_code_placeholder: "例: sorakado_kuma"
       character_code_help: "スクリプト内のキャラをIDで検索"
       character_avatar: "アイコン"
+
+
+error:
+  character:
+    character_name_empty: "キャラ名を入力してください"
+    character_code_empty: "キャラコードを入力してください"

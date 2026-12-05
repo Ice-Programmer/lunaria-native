@@ -85,3 +85,9 @@ editor:
       character_code_placeholder: "例如：sorakado_kuma"
       character_code_help: "用于在脚本中快速定位角色的标识"
       character_avatar: "角色头像"
+
+
+error:
+  character:
+    character_name_empty: "角色名称不能为空"
+    character_code_empty: "角色 Code 不能为空"

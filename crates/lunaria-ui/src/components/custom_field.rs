@@ -43,7 +43,7 @@ impl CustomField {
                 field.label_fn(move |_, cx| {
                     h_flex()
                         .items_center()
-                        .gap_2()
+                        .gap_1()
                         .children(label_text.clone())
                         .when(required, |row| {
                             row.child(div().text_color(cx.theme().danger).child("*"))
