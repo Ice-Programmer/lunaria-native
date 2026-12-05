@@ -10,8 +10,7 @@ use gpui_kit::gpui::actions;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
 use lunaria_core::settings::shortcuts::model::{Shortcut, ShortcutItem};
-use lunaria_i18n::keys;
-use lunaria_ui::i18n_text;
+use lunaria_i18n::{i18n_text, keys};
 use lunaria_ui::window::custom_window;
 use lunaria_ui::window::custom_window::WindowConfig;
 

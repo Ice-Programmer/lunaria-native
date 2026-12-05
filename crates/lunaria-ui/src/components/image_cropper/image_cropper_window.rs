@@ -2,8 +2,7 @@ use crate::components::image_cropper::image_cropper::ImageCropper;
 use crate::components::image_cropper::image_cropper_editor::ImageCropperEditor;
 use crate::components::image_cropper::image_cropper_state::ImageCropperState;
 use crate::components::image_cropper::view_model::image_cropper_view_model::ImageCropperViewModel;
-use lunaria_i18n::keys;
-use crate::i18n_text;
+use lunaria_i18n::{i18n_text, keys};
 use crate::window::custom_window;
 use crate::window::custom_window::WindowConfig;
 use gpui_kit::component::TITLE_BAR_HEIGHT;
@@ -64,10 +63,7 @@ pub fn open(crop_state: ImageCropperState, window: &mut Window, cx: &mut Context
     custom_window::open(
         cx.entity_id(),
         WindowConfig {
-            title: Some(i18n_text!(
-                keys::common::image_cropper::CROP_IMAGE,
-                "裁剪头像"
-            )),
+            title: Some(i18n_text!(keys::common::image_cropper::CROP_IMAGE, "裁剪头像").into()),
             size: window_size,
             need_minimizable: false,
             need_fps_window: false,

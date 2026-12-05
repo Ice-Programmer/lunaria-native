@@ -10,8 +10,7 @@ use gpui_kit::component::list::{ListDelegate, ListItem, ListState};
 use gpui_kit::component::{ActiveTheme, IndexPath};
 use gpui_kit::*;
 use lunaria_ui::extensions::list_search::ListSearchExt;
-use lunaria_i18n::keys;
-use lunaria_ui::i18n_text;
+use lunaria_i18n::{i18n_text, keys};
 
 const ROW_HEIGHT: f32 = 40.;
 pub const EDIT_WIDTH: f32 = 32.0;

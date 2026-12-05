@@ -18,3 +18,27 @@ pub fn i18n_text_with_args(key: &str, default_text: &str, args: &[(&str, String)
 
     rust_i18n::replace_patterns(&translated, &names, &values)
 }
+
+#[macro_export]
+macro_rules! i18n_text {
+    ($key:expr, $default_text:expr $(,)?) => {
+        $crate::i18n_text($key, $default_text)
+    };
+
+    (
+        $key:expr,
+        $default_text:expr,
+        $($name:ident = $value:expr),+
+        $(,)?
+    ) => {
+        $crate::i18n_text_with_args(
+            $key,
+            $default_text,
+            &[
+                $(
+                    (stringify!($name), ($value).to_string())
+                ),+
+            ],
+        )
+    };
+}

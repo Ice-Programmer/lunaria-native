@@ -1,5 +1,5 @@
 use gpui_kit::assets::IconName;
-use gpui_kit::component::button::{Button, ButtonCustomVariant, ButtonVariants};
+use gpui_kit::component::button::{Button, ButtonVariants};
 use gpui_kit::component::form::Field;
 use gpui_kit::component::{ActiveTheme, Sizable, h_flex};
 use gpui_kit::prelude::FluentBuilder;

@@ -1,7 +1,6 @@
 use gpui_kit::SharedString;
 use lunaria_core::settings::shortcuts::model::{ShortcutAction, ShortcutDefinition};
-use lunaria_i18n::keys;
-use lunaria_ui::i18n_text;
+use lunaria_i18n::{i18n_text, keys};
 
 pub trait ShortcutDefinitionI18nExt {
     fn title_i18n(&self) -> SharedString;
@@ -17,6 +16,6 @@ impl ShortcutDefinitionI18nExt for ShortcutDefinition {
             ShortcutAction::SwitchLanguage => keys::setting::shortcut::actions::SWITCH_LANGUAGE,
         };
 
-        i18n_text!(key, self.title)
+        i18n_text!(key, self.title).into()
     }
 }

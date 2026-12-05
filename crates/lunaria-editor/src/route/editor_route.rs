@@ -3,8 +3,7 @@ use crate::pages::script::script_page::ScriptPage;
 use crate::pages::stage::stage_page::StagePage;
 use gpui_kit::assets::IconName;
 use gpui_kit::{AnyElement, AnyView, App, AppContext, IntoElement, Render, SharedString, Window};
-use lunaria_i18n::keys;
-use lunaria_ui::i18n_text;
+use lunaria_i18n::{i18n_text, keys};
 
 #[derive(Clone, Copy, PartialEq, Eq, Default, Hash)]
 pub enum EditorRoute {
@@ -20,15 +19,15 @@ impl EditorRoute {
     pub fn label_and_icon(self) -> (SharedString, IconName) {
         match self {
             EditorRoute::Script => (
-                i18n_text!(keys::editor::menu::SCRIPT, "脚本"),
+                i18n_text!(keys::editor::menu::SCRIPT, "脚本").into(),
                 IconName::FileText,
             ),
             EditorRoute::Stage => (
-                i18n_text!(keys::editor::menu::STAGE, "舞台"),
+                i18n_text!(keys::editor::menu::STAGE, "舞台").into(),
                 IconName::Monitor,
             ),
             EditorRoute::Character => (
-                i18n_text!(keys::editor::menu::CHARACTER, "角色"),
+                i18n_text!(keys::editor::menu::CHARACTER, "角色").into(),
                 IconName::UserRound,
             ),
         }

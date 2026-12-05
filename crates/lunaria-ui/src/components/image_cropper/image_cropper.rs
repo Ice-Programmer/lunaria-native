@@ -1,8 +1,7 @@
 use crate::components::custom_notification::Notification;
 use crate::components::image_cropper::image_cropper_state::ImageCropperState;
 use crate::components::image_cropper::image_cropper_window;
-use lunaria_i18n::keys;
-use crate::i18n_text;
+use lunaria_i18n::{i18n_text, keys};
 use anyhow::Result;
 use gpui_kit::component::button::Button;
 use gpui_kit::component::{ActiveTheme, Icon, IconName, WindowExt, v_flex};

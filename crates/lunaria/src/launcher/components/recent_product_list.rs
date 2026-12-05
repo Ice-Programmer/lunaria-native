@@ -7,8 +7,7 @@ use gpui_kit::component::list::{ListDelegate, ListItem, ListState};
 use gpui_kit::component::menu::{DropdownMenu, PopupMenuItem};
 use gpui_kit::component::{ActiveTheme, Icon, IndexPath};
 use gpui_kit::*;
-use lunaria_i18n::keys;
-use lunaria_ui::i18n_text;
+use lunaria_i18n::{i18n_text, keys};
 
 pub struct ProjectListDelegate {
     pub view_model: Entity<RecentProjectsViewModel>,

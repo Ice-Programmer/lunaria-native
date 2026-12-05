@@ -14,8 +14,7 @@ use lunaria_core::settings::shortcuts::model::{
 };
 use lunaria_core::settings::shortcuts::service::ShortcutService;
 use lunaria_ui::components::custom_notification::Notification;
-use lunaria_i18n::keys;
-use lunaria_ui::i18n_text;
+use lunaria_i18n::{i18n_text, keys};
 
 pub enum ShortcutEvent {
     Changed,
@@ -122,10 +121,10 @@ impl ShortcutViewModel {
                     .flatten()
                     .any(|previous| previous == shortcut)
                 {
-                    return Some(i18n_text!(
-                        keys::setting::shortcut::edit_dialog::DUPLICATE,
-                        "快捷键重复"
-                    ));
+                    return Some(
+                        i18n_text!(keys::setting::shortcut::edit_dialog::DUPLICATE, "快捷键重复")
+                            .into(),
+                    );
                 }
 
                 // 判断与其他快捷键是否有重复
@@ -141,6 +140,7 @@ impl ShortcutViewModel {
                             "已被 ${action} 使用",
                             action = item.definition.title_i18n()
                         )
+                        .into()
                     })
             })
             .collect()

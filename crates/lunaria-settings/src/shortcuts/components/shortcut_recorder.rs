@@ -6,8 +6,7 @@ use gpui_kit::{
     MouseDownEvent, ParentElement, Render, Styled, Subscription, Window, div,
 };
 use lunaria_core::settings::shortcuts::model::{Shortcut, ShortcutModifiers};
-use lunaria_i18n::keys;
-use lunaria_ui::i18n_text;
+use lunaria_i18n::{i18n_text, keys};
 
 pub struct ShortcutRecorder {
     current_shortcut: Option<Shortcut>,

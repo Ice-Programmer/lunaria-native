@@ -11,8 +11,7 @@ use lunaria_ui::components::custom_field::CustomField;
 use lunaria_ui::components::custom_input::CustomInput;
 use lunaria_ui::components::image_cropper::image_cropper::{ImageCropper, ImageProps};
 use lunaria_ui::extensions::input_18n::InputI18nExt;
-use lunaria_i18n::keys;
-use lunaria_ui::i18n_text;
+use lunaria_i18n::{i18n_text, keys};
 use lunaria_ui::window::custom_window;
 use lunaria_ui::window::custom_window::WindowConfig;
 
@@ -28,10 +27,10 @@ impl CreateCharacterWindow {
         custom_window::open(
             (),
             WindowConfig {
-                title: Some(i18n_text!(
-                    keys::editor::character_page::create_character_window::TITLE,
-                    "创建角色"
-                )),
+                title: Some(
+                    i18n_text!(keys::editor::character_page::create_character_window::TITLE, "创建角色")
+                        .into(),
+                ),
                 size: size(px(500.), px(320.)),
                 need_minimizable: false,
                 need_fullscreen: false,

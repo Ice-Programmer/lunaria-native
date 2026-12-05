@@ -1,6 +1,7 @@
-use crate::i18n::locale::{LocaleState, i18n_text};
+use crate::i18n::locale::LocaleState;
 use gpui_kit::component::input::InputState;
 use gpui_kit::{Context, Window};
+use lunaria_i18n::i18n_text;
 
 pub trait InputI18nExt: Sized + 'static {
     fn placeholder_i18n(
