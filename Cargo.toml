@@ -3,6 +3,7 @@ resolver = "2"
 members = [
     "crates/lunaria",
     "crates/lunaria-ui",
+    "crates/lunaria-i18n",
     "crates/lunaria-assets",
     "crates/lunaria-core",
     "crates/lunaria-database",
@@ -21,6 +22,7 @@ debug = 1
 
 [workspace.dependencies]
 lunaria-ui = { path = "crates/lunaria-ui" }
+lunaria-i18n = { path = "crates/lunaria-i18n" }
 lunaria-assets = { path = "crates/lunaria-assets" }
 lunaria-core = { path = "crates/lunaria-core" }
 lunaria-database = { path = "crates/lunaria-database" }

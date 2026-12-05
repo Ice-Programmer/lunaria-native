@@ -7,5 +7,6 @@ edition = "2024"
 gpui-kit.workspace = true
 lunaria-app.workspace = true
 lunaria-core.workspace = true
+lunaria-i18n.workspace = true
 lunaria-ui.workspace = true
 image.workspace = true

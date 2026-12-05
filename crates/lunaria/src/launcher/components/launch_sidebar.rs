@@ -6,7 +6,7 @@ use gpui_kit::component::button::*;
 use gpui_kit::component::{ActiveTheme, Icon};
 use gpui_kit::*;
 use lunaria_ui::components::custom_button::CustomButton;
-use lunaria_ui::i18n::keys;
+use lunaria_i18n::keys;
 use lunaria_ui::i18n_text;
 use rfd::AsyncFileDialog;
 

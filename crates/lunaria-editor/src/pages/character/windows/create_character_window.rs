@@ -11,7 +11,7 @@ use lunaria_ui::components::custom_field::CustomField;
 use lunaria_ui::components::custom_input::CustomInput;
 use lunaria_ui::components::image_cropper::image_cropper::{ImageCropper, ImageProps};
 use lunaria_ui::extensions::input_18n::InputI18nExt;
-use lunaria_ui::i18n::keys;
+use lunaria_i18n::keys;
 use lunaria_ui::i18n_text;
 use lunaria_ui::window::custom_window;
 use lunaria_ui::window::custom_window::WindowConfig;

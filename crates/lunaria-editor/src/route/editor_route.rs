@@ -3,7 +3,7 @@ use crate::pages::script::script_page::ScriptPage;
 use crate::pages::stage::stage_page::StagePage;
 use gpui_kit::assets::IconName;
 use gpui_kit::{AnyElement, AnyView, App, AppContext, IntoElement, Render, SharedString, Window};
-use lunaria_ui::i18n::keys;
+use lunaria_i18n::keys;
 use lunaria_ui::i18n_text;
 
 #[derive(Clone, Copy, PartialEq, Eq, Default, Hash)]

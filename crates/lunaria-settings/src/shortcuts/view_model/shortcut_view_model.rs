@@ -14,7 +14,7 @@ use lunaria_core::settings::shortcuts::model::{
 };
 use lunaria_core::settings::shortcuts::service::ShortcutService;
 use lunaria_ui::components::custom_notification::Notification;
-use lunaria_ui::i18n::keys;
+use lunaria_i18n::keys;
 use lunaria_ui::i18n_text;
 
 pub enum ShortcutEvent {

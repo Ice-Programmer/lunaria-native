@@ -5,6 +5,7 @@ edition = "2024"
 
 [dependencies]
 gpui-kit.workspace = true
+lunaria-i18n.workspace = true
 lunaria-ui.workspace = true
 lunaria-assets.workspace = true
 lunaria-database.workspace = true

@@ -1,6 +1,6 @@
 use crate::components::custom_button::CustomButton;
 use crate::components::custom_notification::Notification;
-use crate::i18n::keys;
+use lunaria_i18n::keys;
 use crate::i18n_text;
 use gpui::base::input::{InputEvent, InputState};
 use gpui::base::{Disableable, h_flex};

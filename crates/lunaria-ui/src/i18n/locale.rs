@@ -27,20 +27,11 @@ pub fn set_locale(locale: &str, cx: &mut App) {
 }
 
 pub fn i18n_text(key: &str, default_text: &str) -> SharedString {
-    let locale = rust_i18n::locale();
-
-    match crate::_rust_i18n_try_translate(&locale, key) {
-        Some(translated) => translated.into_owned().into(),
-        None => default_text.to_owned().into(),
-    }
+    lunaria_i18n::i18n_text(key, default_text).into()
 }
 
 pub fn i18n_text_with_args(key: &str, default_text: &str, args: &[(&str, String)]) -> SharedString {
-    let translated = i18n_text(key, default_text);
-
-    let (names, values): (Vec<&str>, Vec<String>) = args.iter().cloned().unzip();
-
-    rust_i18n::replace_patterns(&translated, &names, &values).into()
+    lunaria_i18n::i18n_text_with_args(key, default_text, args).into()
 }
 
 #[macro_export]

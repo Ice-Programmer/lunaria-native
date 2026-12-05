@@ -4,6 +4,7 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
+lunaria-i18n.workspace = true
 lunaria-ui.workspace = true
 lunaria-core.workspace = true
 lunaria-app.workspace = true

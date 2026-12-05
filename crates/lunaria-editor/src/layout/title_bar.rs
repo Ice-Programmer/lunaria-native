@@ -7,7 +7,7 @@ use gpui_kit::{Context, IntoElement, ParentElement, Render, Styled, Window, px};
 use lunaria_app::setting::shortcuts::bindings::OpenSettings;
 use lunaria_core::project::Project;
 use lunaria_ui::components::title_bar_padding::TITLE_BAR_LEFT_PADDING;
-use lunaria_ui::i18n::keys;
+use lunaria_i18n::keys;
 use lunaria_ui::i18n_text;
 
 pub struct EditorTitleBar {

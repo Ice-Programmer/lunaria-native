@@ -10,13 +10,12 @@ struct TranslationNode {
 }
 
 fn main() {
-    println!("cargo:rerun-if-changed=../lunaria-assets/assets/locales");
+    println!("cargo:rerun-if-changed=locales");
 
-    let directory =
-        PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../lunaria-assets/assets/locales");
+    let directory = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("locales");
 
     let locales = rust_i18n::try_load_locales(directory.to_str().unwrap(), |_| false, true)
-        .expect(" Failed to load translations");
+        .expect("Failed to load translations");
 
     let mut root = TranslationNode::default();
 

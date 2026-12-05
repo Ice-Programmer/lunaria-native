@@ -17,7 +17,7 @@ use lunaria_ui::components::path_picker::PathPicker;
 use lunaria_ui::extensions::focus::FocusExt;
 use lunaria_ui::extensions::input_validator::Validator;
 use lunaria_ui::extensions::subscribe_input::subscribe_input;
-use lunaria_ui::i18n::keys;
+use lunaria_i18n::keys;
 use lunaria_ui::i18n_text;
 use std::path::PathBuf;
 

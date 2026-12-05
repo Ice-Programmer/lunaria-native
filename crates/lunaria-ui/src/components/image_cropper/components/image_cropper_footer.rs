@@ -3,7 +3,7 @@ use crate::components::image_cropper::image_cropper_state::ImageCropperState;
 use crate::components::image_cropper::image_cropper_window::FOOTER_HEIGHT;
 use crate::components::image_cropper::view_model::image_cropper_view_model::ImageCropperViewModel;
 use crate::extensions::view_model_observe::observe_view;
-use crate::i18n::keys;
+use lunaria_i18n::keys;
 use crate::i18n_text;
 use gpui_kit::base::h_flex;
 use gpui_kit::component::button::{Button, ButtonVariants};

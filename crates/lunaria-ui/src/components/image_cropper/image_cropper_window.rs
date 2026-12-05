@@ -2,7 +2,7 @@ use crate::components::image_cropper::image_cropper::ImageCropper;
 use crate::components::image_cropper::image_cropper_editor::ImageCropperEditor;
 use crate::components::image_cropper::image_cropper_state::ImageCropperState;
 use crate::components::image_cropper::view_model::image_cropper_view_model::ImageCropperViewModel;
-use crate::i18n::keys;
+use lunaria_i18n::keys;
 use crate::i18n_text;
 use crate::window::custom_window;
 use crate::window::custom_window::WindowConfig;

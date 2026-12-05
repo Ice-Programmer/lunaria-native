@@ -3962,6 +3962,7 @@ dependencies = [
  "lunaria-core",
  "lunaria-database",
  "lunaria-editor",
+ "lunaria-i18n",
  "lunaria-settings",
  "lunaria-ui",
  "objc2 0.6.4",
@@ -4032,7 +4033,15 @@ dependencies = [
  "image",
  "lunaria-app",
  "lunaria-core",
+ "lunaria-i18n",
  "lunaria-ui",
+]
+
+[[package]]
+name = "lunaria-i18n"
+version = "0.1.0"
+dependencies = [
+ "rust-i18n",
 ]
 
 [[package]]
@@ -4050,6 +4059,7 @@ dependencies = [
  "gpui-kit",
  "lunaria-app",
  "lunaria-core",
+ "lunaria-i18n",
  "lunaria-ui",
 ]
 
@@ -4062,8 +4072,8 @@ dependencies = [
  "gpui-kit",
  "image",
  "lunaria-assets",
+ "lunaria-i18n",
  "rfd",
- "rust-i18n",
 ]
 
 [[package]]

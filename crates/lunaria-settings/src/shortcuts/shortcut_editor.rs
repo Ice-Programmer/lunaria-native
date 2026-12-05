@@ -9,7 +9,7 @@ use gpui_kit::component::list::{List, ListState};
 use gpui_kit::*;
 use lunaria_ui::components::custom_input::CustomInput;
 use lunaria_ui::extensions::input_18n::InputI18nExt;
-use lunaria_ui::i18n::keys;
+use lunaria_i18n::keys;
 use lunaria_ui::i18n_text;
 
 pub struct ShortcutEditor {

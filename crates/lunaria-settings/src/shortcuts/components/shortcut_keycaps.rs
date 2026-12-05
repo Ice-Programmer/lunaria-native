@@ -6,7 +6,7 @@ use gpui_kit::{
     div,
 };
 use lunaria_core::settings::shortcuts::model::Shortcut;
-use lunaria_ui::i18n::keys;
+use lunaria_i18n::keys;
 use lunaria_ui::i18n_text;
 
 #[derive(IntoElement)]

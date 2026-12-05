@@ -1,6 +1,6 @@
 use gpui_kit::SharedString;
 use lunaria_core::settings::shortcuts::model::ShortcutCategory;
-use lunaria_ui::i18n::keys;
+use lunaria_i18n::keys;
 use lunaria_ui::i18n_text;
 
 pub trait ShortcutCategoryI18nExt {

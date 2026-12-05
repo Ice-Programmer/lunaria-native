@@ -1,2 +1,2 @@
 pub mod locale;
-pub mod keys;
+pub use lunaria_i18n::keys;
