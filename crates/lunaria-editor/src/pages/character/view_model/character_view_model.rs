@@ -1,27 +1,28 @@
 use gpui_kit::component::WindowExt;
-use gpui_kit::{Context, Entity, Window};
+use gpui_kit::{Context, Entity, Subscription, Window};
 use lunaria_app::app_services::AppServices;
 use lunaria_core::character::dto::CreateCharacterDTO;
-use lunaria_core::character::model::Character;
 use lunaria_core::character::service::CharacterService;
+use lunaria_core::character::vo::CharacterVO;
 use lunaria_ui::components::custom_notification::Notification;
 use lunaria_ui::components::image_cropper::image_cropper_state::ImageCropperState;
 
 pub struct CharacterViewModel {
-    character_list: Vec<Character>,
+    character_list: Vec<CharacterVO>,
+    query: String,
     loading: bool,
     creating: bool,
     character_service: CharacterService,
 }
 
 impl CharacterViewModel {
-    pub fn subscribe<T: 'static>(view_model: &Entity<Self>, cx: &mut Context<T>) {
-        cx.observe(view_model, |_, _, cx| cx.notify()).detach();
+    pub fn subscribe<T: 'static>(view_model: &Entity<Self>, cx: &mut Context<T>) -> Subscription {
+        cx.observe(view_model, |_, _, cx| cx.notify())
     }
-
     pub fn new(cx: &mut Context<Self>) -> Self {
         Self {
             character_list: Vec::new(),
+            query: String::new(),
             loading: false,
             creating: false,
             character_service: AppServices::require_service(cx),
@@ -48,6 +49,26 @@ impl CharacterViewModel {
 
     pub fn get_total(&self) -> usize {
         self.character_list.len()
+    }
+
+    pub fn set_query(&mut self, query: &str, cx: &mut Context<Self>) {
+        let query = query.trim().to_lowercase();
+        if self.query == query {
+            return;
+        }
+
+        self.query = query;
+        cx.notify();
+    }
+
+    pub fn filtered_characters(&self) -> impl Iterator<Item = &CharacterVO> {
+        let query = self.query.as_str();
+
+        self.character_list.iter().filter(move |character| {
+            query.is_empty()
+                || character.character_name.to_lowercase().contains(query)
+                || character.character_code.to_lowercase().contains(query)
+        })
     }
 
     pub fn create_character(

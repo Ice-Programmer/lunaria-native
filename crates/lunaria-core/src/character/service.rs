@@ -1,8 +1,10 @@
 use crate::character::dto::CreateCharacterDTO;
 use crate::character::model::Character;
 use crate::character::repository::CharacterRepository;
+use crate::character::vo::CharacterVO;
 use crate::image::dto::ImageDTO;
 use crate::image::manager::ImageManager;
+use crate::project::ProjectService;
 use anyhow::{Result, bail};
 use lunaria_di::service;
 use lunaria_i18n::{i18n_text, keys};
@@ -12,12 +14,22 @@ use std::sync::Arc;
 #[service]
 pub struct CharacterService {
     repository: Arc<dyn CharacterRepository>,
+    project_service: ProjectService,
     image_manager: ImageManager,
 }
 
 impl CharacterService {
-    pub async fn list(&self) -> Result<Vec<Character>> {
-        self.repository.list().await
+    pub async fn list(&self) -> Result<Vec<CharacterVO>> {
+        let current_project = self.project_service.current_project().await?;
+
+        let character_list = self.repository.list().await?;
+
+        let character_vo_list = character_list
+            .into_iter()
+            .map(|character| CharacterVO::from_character(character, current_project.path()))
+            .collect();
+
+        Ok(character_vo_list)
     }
 
     pub async fn create_character(&self, dto: CreateCharacterDTO) -> Result<()> {
