@@ -8,9 +8,10 @@ use gpui_kit::component::button::{Button, ButtonVariants};
 use gpui_kit::component::input::InputEvent;
 use gpui_kit::component::list::{List, ListDelegate, ListItem, ListState};
 use gpui_kit::component::{ActiveTheme, IndexPath, Sizable, v_flex};
+use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::{
-    App, AppContext, Context, Div, Entity, FontWeight, IntoElement, ParentElement, Pixels, Render,
-    Styled, Task, Window, div, px,
+    App, AppContext, Context, Div, Entity, FontWeight, IntoElement, ParentElement, Render, Styled,
+    Task, Window, div, px,
 };
 use lunaria_i18n::{i18n_text, keys};
 use lunaria_ui::components::custom_input::CustomInput;
@@ -118,6 +119,7 @@ impl Render for CharacterSidebar {
 
 struct CharacterListDelegate {
     view_model: Entity<CharacterViewModel>,
+    selected_code: Option<String>,
 }
 
 impl CharacterListDelegate {
@@ -135,7 +137,10 @@ impl CharacterListDelegate {
         })
         .detach();
 
-        Self { view_model }
+        Self {
+            view_model,
+            selected_code: None,
+        }
     }
 }
 
@@ -162,14 +167,40 @@ impl ListDelegate for CharacterListDelegate {
         _window: &mut Window,
         cx: &mut Context<ListState<Self>>,
     ) -> Option<Self::Item> {
-        let character = self.view_model.read(cx).filtered_characters().nth(ix.row)?;
+        let vm = self.view_model.read(cx);
+        let character = vm.filtered_characters().nth(ix.row)?.clone();
+        let code = character.character_code.clone();
+        let has_selected = self.selected_code.as_deref() == Some(code.as_str());
 
         Some(
-            ListItem::new(format!("character-item-{}", character.character_code))
+            ListItem::new(format!("character-item-{code}"))
                 .w_full()
-                .py_2()
-                .px_1()
-                .child(CharacterSidebarCard::new(character.clone())),
+                .p_0()
+                .rounded_md()
+                .on_click(cx.listener(move |list, _, _, cx| {
+                    list.delegate_mut().selected_code = Some(code.clone());
+                    cx.notify();
+                }))
+                .child(
+                    div()
+                        .relative()
+                        .px(px(8.))
+                        .py_2()
+                        .rounded_md()
+                        .child(CharacterSidebarCard::new(character))
+                        .when(has_selected, |item| {
+                            item.bg(cx.theme().sidebar_accent).child(
+                                div()
+                                    .absolute()
+                                    .left_0()
+                                    .top_2()
+                                    .bottom_2()
+                                    .w(px(2.))
+                                    .rounded_full()
+                                    .bg(cx.theme().primary),
+                            )
+                        }),
+                ),
         )
     }
 
