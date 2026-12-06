@@ -1,3 +1,5 @@
+use crate::components::custom_notification::Notification;
+use crate::window::window_root::create_window_root_with_fps;
 use gpui_kit::base::v_flex;
 use gpui_kit::component::{ActiveTheme, Root, TitleBar, WindowExt};
 use gpui_kit::prelude::FluentBuilder as _;
@@ -9,8 +11,6 @@ use gpui_kit::{
 use std::any::TypeId;
 use std::collections::HashMap;
 use std::hash::Hash;
-use crate::components::custom_notification::Notification;
-use crate::window::window_root::create_window_root_with_fps;
 
 pub struct WindowConfig {
     pub title: Option<SharedString>,
@@ -29,7 +29,7 @@ impl Default for WindowConfig {
             min_size: None,
             need_minimizable: true,
             need_fullscreen: true,
-            need_fps_window: true   ,
+            need_fps_window: true,
         }
     }
 }
@@ -132,21 +132,20 @@ pub fn open<K, V>(
             return;
         }
 
-        let display_id = source_window.and_then(|handle| {
-            handle
-                .update(cx, |_, window, cx| {
-                    window.display(cx).map(|display| display.id())
-                })
-                .ok()
-                .flatten()
-        });
+        let (display_id, bounds) = source_window
+            .and_then(|handle| {
+                handle
+                    .update(cx, |_, window, cx| {
+                        let display_id = window.display(cx).map(|display| display.id());
+                        let bounds = Bounds::centered_at(window.bounds().center(), config.size);
+                        (display_id, bounds)
+                    })
+                    .ok()
+            })
+            .unwrap_or_else(|| (None, Bounds::centered(None, config.size, cx)));
 
         let options = WindowOptions {
-            window_bounds: Some(WindowBounds::Windowed(Bounds::centered(
-                display_id,
-                config.size,
-                cx,
-            ))),
+            window_bounds: Some(WindowBounds::Windowed(bounds)),
             window_min_size: Some(config.min_size.unwrap_or(config.size)),
             titlebar: Some(TitlebarOptions {
                 title: config.title.clone(),

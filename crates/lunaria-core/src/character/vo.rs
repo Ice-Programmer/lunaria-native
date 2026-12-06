@@ -1,6 +1,7 @@
 use crate::character::model::Character;
 use std::path::PathBuf;
 
+#[derive(Clone)]
 pub struct CharacterVO {
     pub character_name: String,
     pub character_code: String,

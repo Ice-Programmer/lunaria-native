@@ -1,3 +1,4 @@
+use crate::pages::character::components::character_sidebar_card::CharacterSidebarCard;
 use crate::pages::character::view_model::character_view_model::CharacterViewModel;
 use crate::pages::character::windows::create_character_window::CreateCharacterWindow;
 use gpui_kit::assets::IconName;
@@ -8,12 +9,11 @@ use gpui_kit::component::input::InputEvent;
 use gpui_kit::component::list::{List, ListDelegate, ListItem, ListState};
 use gpui_kit::component::{ActiveTheme, IndexPath, Sizable, v_flex};
 use gpui_kit::{
-    App, AppContext, Context, Div, Entity, FontWeight, IntoElement, ParentElement, Render, Styled,
-    Subscription, Task, Window, div,
+    App, AppContext, Context, Div, Entity, FontWeight, IntoElement, ParentElement, Pixels, Render,
+    Styled, Task, Window, div, px,
 };
 use lunaria_i18n::{i18n_text, keys};
 use lunaria_ui::components::custom_input::CustomInput;
-use lunaria_ui::components::placeholder::Placeholder;
 use lunaria_ui::extensions::input_18n::InputI18nExt;
 use lunaria_ui::extensions::list_search::ListSearchExt;
 
@@ -167,7 +167,9 @@ impl ListDelegate for CharacterListDelegate {
         Some(
             ListItem::new(format!("character-item-{}", character.character_code))
                 .w_full()
-                .child(Placeholder::new(character.character_name.clone())),
+                .py_2()
+                .px_1()
+                .child(CharacterSidebarCard::new(character.clone())),
         )
     }
 
