@@ -5,7 +5,7 @@ use gpui_kit::base::h_flex;
 use gpui_kit::base::input::InputState;
 use gpui_kit::component::button::{Button, ButtonVariants};
 use gpui_kit::component::input::InputEvent;
-use gpui_kit::component::list::{ListDelegate, ListItem, ListState};
+use gpui_kit::component::list::{List, ListDelegate, ListItem, ListState};
 use gpui_kit::component::{ActiveTheme, IndexPath, Sizable, v_flex};
 use gpui_kit::{
     App, AppContext, Context, Div, Entity, FontWeight, IntoElement, ParentElement, Render, Styled,
@@ -16,13 +16,11 @@ use lunaria_ui::components::custom_input::CustomInput;
 use lunaria_ui::components::placeholder::Placeholder;
 use lunaria_ui::extensions::input_18n::InputI18nExt;
 use lunaria_ui::extensions::list_search::ListSearchExt;
-use lunaria_ui::extensions::space_ext::SpaceExt;
 
 pub struct CharacterSidebar {
     search_input: Entity<InputState>,
     character_list: Entity<ListState<CharacterListDelegate>>,
     view_model: Entity<CharacterViewModel>,
-    _subscription: Vec<Subscription>,
 }
 
 impl CharacterSidebar {
@@ -31,7 +29,7 @@ impl CharacterSidebar {
         window: &mut Window,
         view_model: Entity<CharacterViewModel>,
     ) -> Self {
-        let subscription = CharacterViewModel::subscribe(&view_model, cx);
+        CharacterViewModel::subscribe(&view_model, cx);
 
         let search_input = cx.new(|cx| {
             InputState::new(window, cx).placeholder_i18n(
@@ -55,7 +53,6 @@ impl CharacterSidebar {
             search_input,
             character_list,
             view_model,
-            _subscription: vec![subscription],
         }
     }
 
@@ -108,35 +105,37 @@ impl Render for CharacterSidebar {
             .border_l_1()
             .border_color(cx.theme().sidebar_border)
             .bg(cx.theme().sidebar)
+            .gap_2()
             .child(self.render_title(cx))
-            .child(10.vertical_space())
             .child(self.render_search(cx))
+            .child(
+                List::new(&self.character_list)
+                    .w_full()
+                    .scrollbar_visible(true),
+            )
     }
 }
 
 struct CharacterListDelegate {
     view_model: Entity<CharacterViewModel>,
-    _subscription: Vec<Subscription>,
 }
 
 impl CharacterListDelegate {
-    pub fn new(
+    fn new(
         view_model: Entity<CharacterViewModel>,
         search_input: &Entity<InputState>,
         window: &mut Window,
         cx: &mut Context<ListState<Self>>,
     ) -> Self {
-        let subscription =
-            cx.subscribe_in(search_input, window, |list, input, event, window, cx| {
-                if let InputEvent::Change = event {
-                    list.set_query(&input.read(cx).value(), window, cx);
-                }
-            });
+        cx.subscribe_in(search_input, window, |list, input, event, window, cx| {
+            if let InputEvent::Change = event {
+                let query = input.read(cx).value();
+                list.set_query(&query, window, cx);
+            }
+        })
+        .detach();
 
-        Self {
-            view_model,
-            _subscription: vec![subscription],
-        }
+        Self { view_model }
     }
 }
 

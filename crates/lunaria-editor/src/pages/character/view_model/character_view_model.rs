@@ -16,9 +16,10 @@ pub struct CharacterViewModel {
 }
 
 impl CharacterViewModel {
-    pub fn subscribe<T: 'static>(view_model: &Entity<Self>, cx: &mut Context<T>) -> Subscription {
-        cx.observe(view_model, |_, _, cx| cx.notify())
+    pub fn subscribe<T: 'static>(view_model: &Entity<Self>, cx: &mut Context<T>) {
+        cx.observe(view_model, |_, _, cx| cx.notify()).detach();
     }
+
     pub fn new(cx: &mut Context<Self>) -> Self {
         Self {
             character_list: Vec::new(),
