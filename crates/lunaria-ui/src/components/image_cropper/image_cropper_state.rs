@@ -2,6 +2,7 @@ use anyhow::{Result, bail, ensure};
 use gpui_kit::{Img, ObjectFit, Styled, StyledImage, img, px};
 use image::imageops::FilterType;
 use image::{DynamicImage, ImageDecoder, ImageFormat, ImageReader};
+use std::io::Cursor;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
@@ -145,21 +146,31 @@ impl ImageCropperState {
             .object_fit(ObjectFit::Fill)
     }
 
-    pub fn save_png(&self, target: &Path) -> Result<()> {
-        let (x, y, w, h) = self.rect();
+    fn cropped_image(&self) -> DynamicImage {
+        let (x, y, width, height) = self.rect();
         let (out_width, out_height) = Self::fit(self.ratio, Self::OUTPUT_EDGE, Self::OUTPUT_EDGE);
 
+        self.image.crop_imm(x, y, width, height).resize_exact(
+            out_width.round() as u32,
+            out_height.round() as u32,
+            FilterType::Lanczos3,
+        )
+    }
+
+    pub fn image_bytes(&self) -> Result<Vec<u8>> {
+        let mut output = Cursor::new(Vec::new());
+        self.cropped_image()
+            .write_to(&mut output, ImageFormat::Png)?;
+
+        Ok(output.into_inner())
+    }
+
+    pub fn save_png(&self, target: &Path) -> Result<()> {
         if let Some(parent) = target.parent() {
             std::fs::create_dir_all(parent)?;
         };
 
-        self.image
-            .crop_imm(x, y, w, h)
-            .resize_exact(
-                out_width.round() as u32,
-                out_height.round() as u32,
-                FilterType::Lanczos3,
-            )
+        self.cropped_image()
             .save_with_format(target, ImageFormat::Png)?;
 
         Ok(())

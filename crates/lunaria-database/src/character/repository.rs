@@ -5,7 +5,7 @@ use async_trait::async_trait;
 use lunaria_core::character::model::Character;
 use lunaria_core::character::repository::CharacterRepository;
 use lunaria_di::{SourceKind, repository};
-use sea_orm::{ActiveModelTrait, EntityTrait};
+use sea_orm::{ActiveModelTrait, ColumnTrait, EntityTrait, QueryFilter, SelectExt};
 use std::sync::Arc;
 
 pub struct Repository {
@@ -43,5 +43,15 @@ impl CharacterRepository for Repository {
             .collect::<Vec<Character>>();
 
         Ok(character_list)
+    }
+    async fn exists_by_code(&self, code: &str) -> Result<bool> {
+        let project_db = self.databases.current_project_database().await?;
+
+        let exists = model::Entity::find()
+            .filter(model::Column::Code.eq(code))
+            .exists(&project_db.connection)
+            .await?;
+
+        Ok(exists)
     }
 }

@@ -1,11 +1,11 @@
 use crate::components::custom_notification::Notification;
 use crate::components::image_cropper::image_cropper_state::ImageCropperState;
 use crate::components::image_cropper::image_cropper_window;
-use lunaria_i18n::{i18n_text, keys};
 use anyhow::Result;
 use gpui_kit::component::button::Button;
 use gpui_kit::component::{ActiveTheme, Icon, IconName, WindowExt, v_flex};
-use gpui_kit::{Context, IntoElement, ParentElement, Render, Styled, View, Window, div, px};
+use gpui_kit::{Context, IntoElement, ParentElement, Render, Styled, Window, div, px};
+use lunaria_i18n::{i18n_text, keys};
 use rfd::AsyncFileDialog;
 use std::path::{Path, PathBuf};
 
@@ -86,6 +86,10 @@ impl ImageCropper {
     pub fn confirm_crop(&mut self, crop: ImageCropperState, cx: &mut Context<Self>) {
         self.confirmed_crop_state = Some(crop);
         cx.notify();
+    }
+
+    pub fn confirmed_crop(&self) -> Option<ImageCropperState> {
+        self.confirmed_crop_state.clone()
     }
 }
 

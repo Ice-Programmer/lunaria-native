@@ -91,3 +91,4 @@ error:
   character:
     character_name_empty: "キャラ名を入力してください"
     character_code_empty: "キャラコードを入力してください"
+    character_code_exists: "キャラコード「%{code}」は登録済みです"

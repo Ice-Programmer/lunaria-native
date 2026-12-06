@@ -9,10 +9,10 @@ use gpui_kit::{
     AppContext, Context, Div, Entity, FontWeight, IntoElement, ParentElement, Render, Styled,
     Window, div,
 };
+use lunaria_i18n::{i18n_text, keys};
 use lunaria_ui::components::custom_input::CustomInput;
 use lunaria_ui::extensions::input_18n::InputI18nExt;
 use lunaria_ui::extensions::space_ext::SpaceExt;
-use lunaria_i18n::{i18n_text, keys};
 
 pub struct CharacterSidebar {
     search_input: Entity<InputState>,
@@ -20,13 +20,13 @@ pub struct CharacterSidebar {
 }
 
 impl CharacterSidebar {
-    pub fn new(cx: &mut Context<Self>, window: &mut Window) -> Self {
-        let view_model: Entity<CharacterViewModel> = cx.new(CharacterViewModel::new);
-
+    pub fn new(
+        cx: &mut Context<Self>,
+        window: &mut Window,
+        view_model: Entity<CharacterViewModel>,
+    ) -> Self {
         // subscribe view model
         CharacterViewModel::subscribe(&view_model, cx);
-        // init list character
-        view_model.update(cx, |vm, cx| vm.list_character(cx));
 
         let search_input = cx.new(|cx| {
             InputState::new(window, cx).placeholder_i18n(
@@ -69,7 +69,9 @@ impl CharacterSidebar {
                     .ghost()
                     .small()
                     .icon(IconName::Plus)
-                    .on_click(|_, _, cx| CreateCharacterWindow::open(cx)),
+                    .on_click(cx.listener(|this, _, _, cx| {
+                        CreateCharacterWindow::open(cx, this.view_model.clone());
+                    })),
             )
     }
 

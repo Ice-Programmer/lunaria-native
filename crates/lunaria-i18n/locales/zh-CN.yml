@@ -91,3 +91,4 @@ error:
   character:
     character_name_empty: "角色名称不能为空"
     character_code_empty: "角色 Code 不能为空"
+    character_code_exists: "角色 Code「%{code}」已存在"

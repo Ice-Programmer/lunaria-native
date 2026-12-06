@@ -34,7 +34,7 @@ impl DatabaseManager {
             .read()
             .await
             .as_ref()
-            .map(|project| project.directory().to_path_buf())
+            .map(|project| project.database.directory().to_path_buf())
     }
 
     pub(crate) fn app_database(&self) -> &sea_orm::DatabaseConnection {

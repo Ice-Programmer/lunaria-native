@@ -1,13 +1,16 @@
 use gpui_kit::component::WindowExt;
-use gpui_kit::{Context, Entity};
+use gpui_kit::{Context, Entity, Window};
 use lunaria_app::app_services::AppServices;
+use lunaria_core::character::dto::CreateCharacterDTO;
 use lunaria_core::character::model::Character;
 use lunaria_core::character::service::CharacterService;
 use lunaria_ui::components::custom_notification::Notification;
+use lunaria_ui::components::image_cropper::image_cropper_state::ImageCropperState;
 
 pub struct CharacterViewModel {
     character_list: Vec<Character>,
     loading: bool,
+    creating: bool,
     character_service: CharacterService,
 }
 
@@ -20,6 +23,7 @@ impl CharacterViewModel {
         Self {
             character_list: Vec::new(),
             loading: false,
+            creating: false,
             character_service: AppServices::require_service(cx),
         }
     }
@@ -29,8 +33,77 @@ impl CharacterViewModel {
         cx.notify();
     }
 
+    fn set_creating(&mut self, cx: &mut Context<Self>, creating: bool) {
+        self.creating = creating;
+        cx.notify();
+    }
+
+    pub fn is_loading(&self) -> bool {
+        self.loading
+    }
+
+    pub fn is_creating(&self) -> bool {
+        self.creating
+    }
+
     pub fn get_total(&self) -> usize {
         self.character_list.len()
+    }
+
+    pub fn create_character(
+        &mut self,
+        form: CreateCharacterForm,
+        window: &Window,
+        cx: &mut Context<Self>,
+    ) {
+        if self.creating {
+            return;
+        }
+
+        self.set_creating(cx, true);
+
+        let service = self.character_service.clone();
+        let window_handle = window.window_handle();
+
+        let avatar_crop = form.avatar_crop;
+        let avatar_task = cx
+            .background_executor()
+            .spawn(async move { avatar_crop.map(|crop| crop.image_bytes()).transpose() });
+
+        AppServices::run_future(
+            cx,
+            async move {
+                let avatar_bytes = avatar_task.await?;
+                service
+                    .create_character(CreateCharacterDTO::new(
+                        form.name,
+                        form.code,
+                        form.description,
+                        avatar_bytes,
+                    ))
+                    .await
+            },
+            move |vm, result, cx| {
+                vm.creating = false;
+                cx.notify();
+
+                match result {
+                    Ok(()) => {
+                        // 重新获取 character 列表
+                        vm.list_character(cx);
+                        // 关闭窗口
+                        let _ = window_handle.update(cx, |_, window, _| {
+                            window.remove_window();
+                        });
+                    }
+                    Err(message) => {
+                        let _ = window_handle.update(cx, |_, window, cx| {
+                            window.push_notification(Notification::error(message), cx);
+                        });
+                    }
+                }
+            },
+        )
     }
 
     pub fn list_character(&mut self, cx: &mut Context<Self>) {
@@ -42,22 +115,25 @@ impl CharacterViewModel {
 
         let service = self.character_service.clone();
 
-        AppServices::run_future(
-            cx,
-            async move { service.list().await },
-            |vm, result, cx| {
-                match result {
-                    Ok(characters) => vm.character_list = characters,
-                    Err(message) => {
-                        let entity_id = cx.entity_id();
-                        cx.with_window(entity_id, |window, cx| {
-                            window.push_notification(Notification::error(message), cx);
-                        });
-                    }
+        AppServices::run_future(cx, async move { service.list().await }, |vm, result, cx| {
+            match result {
+                Ok(characters) => vm.character_list = characters,
+                Err(message) => {
+                    let entity_id = cx.entity_id();
+                    cx.with_window(entity_id, |window, cx| {
+                        window.push_notification(Notification::error(message), cx);
+                    });
                 }
+            }
 
-                vm.set_loading(cx, false);
-            },
-        )
+            vm.set_loading(cx, false);
+        })
     }
+}
+
+pub struct CreateCharacterForm {
+    pub name: String,
+    pub code: String,
+    pub description: String,
+    pub avatar_crop: Option<ImageCropperState>,
 }

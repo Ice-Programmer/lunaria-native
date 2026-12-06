@@ -1,3 +1,6 @@
+use crate::pages::character::view_model::character_view_model::{
+    CharacterViewModel, CreateCharacterForm,
+};
 use gpui_kit::base::input::{InputState, TextareaState};
 use gpui_kit::base::{h_flex, v_flex};
 use gpui_kit::component::button::{Button, ButtonVariants};
@@ -7,11 +10,11 @@ use gpui_kit::{
     App, AppContext, Context, Div, Entity, IntoElement, ParentElement, Render, Styled, Window, div,
     px, rems, size,
 };
+use lunaria_i18n::{i18n_text, keys};
 use lunaria_ui::components::custom_field::CustomField;
 use lunaria_ui::components::custom_input::CustomInput;
 use lunaria_ui::components::image_cropper::image_cropper::{ImageCropper, ImageProps};
 use lunaria_ui::extensions::input_18n::InputI18nExt;
-use lunaria_i18n::{i18n_text, keys};
 use lunaria_ui::window::custom_window;
 use lunaria_ui::window::custom_window::WindowConfig;
 
@@ -20,16 +23,20 @@ pub struct CreateCharacterWindow {
     character_code: Entity<InputState>,
     character_desc: Entity<TextareaState>,
     character_avatar: Entity<ImageCropper>,
+    view_model: Entity<CharacterViewModel>,
 }
 
 impl CreateCharacterWindow {
-    pub fn open(cx: &mut App) {
+    pub fn open(cx: &mut App, view_model: Entity<CharacterViewModel>) {
         custom_window::open(
             (),
             WindowConfig {
                 title: Some(
-                    i18n_text!(keys::editor::character_page::create_character_window::TITLE, "创建角色")
-                        .into(),
+                    i18n_text!(
+                        keys::editor::character_page::create_character_window::TITLE,
+                        "创建角色"
+                    )
+                    .into(),
                 ),
                 size: size(px(500.), px(320.)),
                 need_minimizable: false,
@@ -38,11 +45,17 @@ impl CreateCharacterWindow {
                 ..Default::default()
             },
             cx,
-            Self::new,
+            move |window, cx| Self::new(window, cx, view_model),
         );
     }
 
-    fn new(window: &mut Window, cx: &mut Context<Self>) -> Self {
+    fn new(
+        window: &mut Window,
+        cx: &mut Context<Self>,
+        view_model: Entity<CharacterViewModel>,
+    ) -> Self {
+        CharacterViewModel::subscribe(&view_model, cx);
+
         Self {
             character_name: cx.new(|cx| {
                 InputState::new(window, cx).placeholder_i18n(
@@ -62,7 +75,21 @@ impl CreateCharacterWindow {
             }),
             character_desc: cx.new(|cx| TextareaState::new(window, cx)),
             character_avatar: cx.new(|_| ImageCropper::new(ImageProps { ratio: (1, 1), height: 90. })),
+            view_model,
         }
+    }
+
+    fn submit(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let form = CreateCharacterForm {
+            name: self.character_name.read(cx).value().to_string(),
+            code: self.character_code.read(cx).value().to_string(),
+            description: self.character_desc.read(cx).value().to_string(),
+            avatar_crop: self.character_avatar.read(cx).confirmed_crop(),
+        };
+
+        self.view_model.update(cx, |vm, cx| {
+            vm.create_character(form, window, cx);
+        })
     }
 
     fn render_form(&self) -> Div {
@@ -109,7 +136,9 @@ impl CreateCharacterWindow {
         )
     }
 
-    fn render_footer(&self) -> Div {
+    fn render_footer(&self, cx: &mut Context<Self>) -> Div {
+        let vm = self.view_model.read(cx);
+
         h_flex()
             .w_full()
             .justify_end()
@@ -123,13 +152,17 @@ impl CreateCharacterWindow {
             .child(
                 Button::new("submit-create-character")
                     .primary()
-                    .label(i18n_text!(keys::common::SAVE, "保存")),
+                    .label(i18n_text!(keys::common::SAVE, "保存"))
+                    .loading(vm.is_creating())
+                    .on_click(cx.listener(|this, _, window, cx| {
+                        this.submit(window, cx);
+                    })),
             )
     }
 }
 
 impl Render for CreateCharacterWindow {
-    fn render(&mut self, _window: &mut Window, _cx: &mut Context<Self>) -> impl IntoElement {
+    fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         v_flex()
             .px_6()
             .pb_3()
@@ -143,6 +176,6 @@ impl Render for CreateCharacterWindow {
                     .child(self.render_form()),
             )
             .child(self.render_description())
-            .child(self.render_footer().mt_auto())
+            .child(self.render_footer(cx).mt_auto())
     }
 }
