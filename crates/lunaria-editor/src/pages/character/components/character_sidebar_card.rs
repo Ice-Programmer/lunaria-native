@@ -19,10 +19,11 @@ impl CharacterSidebarCard {
         Self { character }
     }
 
-    fn render_avatar(&self) -> impl IntoElement {
+    fn render_avatar(&self, cx: &mut App) -> impl IntoElement {
         Avatar::new()
             .with_size(Self::CHARACTER_AVATAR_SIZE)
             .rounded_md()
+            .text_color(cx.theme().primary)
             .when_some(self.character.character_avatar.clone(), |avatar, path| {
                 avatar.src(path)
             })
@@ -51,7 +52,7 @@ impl RenderOnce for CharacterSidebarCard {
             .w_full()
             .items_center()
             .gap_2()
-            .child(self.render_avatar())
+            .child(self.render_avatar(cx))
             .child(self.render_character_summary(cx))
     }
 }
