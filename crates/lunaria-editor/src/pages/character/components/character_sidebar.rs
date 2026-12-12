@@ -119,7 +119,6 @@ impl Render for CharacterSidebar {
 
 struct CharacterListDelegate {
     view_model: Entity<CharacterViewModel>,
-    selected_code: Option<String>,
 }
 
 impl CharacterListDelegate {
@@ -137,10 +136,7 @@ impl CharacterListDelegate {
         })
         .detach();
 
-        Self {
-            view_model,
-            selected_code: None,
-        }
+        Self { view_model }
     }
 }
 
@@ -169,25 +165,22 @@ impl ListDelegate for CharacterListDelegate {
     ) -> Option<Self::Item> {
         let vm = self.view_model.read(cx);
         let character = vm.filtered_characters().nth(ix.row)?.clone();
-        let code = character.character_code.clone();
-        let has_selected = self.selected_code.as_deref() == Some(code.as_str());
+        let has_selected = vm
+            .current_character()
+            .is_some_and(|selected| selected.character_code == character.character_code);
 
         Some(
-            ListItem::new(format!("character-item-{code}"))
+            ListItem::new(format!("character-item-{}", character.character_code))
                 .w_full()
                 .p_0()
                 .rounded_md()
-                .on_click(cx.listener(move |list, _, _, cx| {
-                    list.delegate_mut().selected_code = Some(code.clone());
-                    cx.notify();
-                }))
                 .child(
                     div()
                         .relative()
                         .px(px(8.))
                         .py_2()
                         .rounded_md()
-                        .child(CharacterSidebarCard::new(character))
+                        .child(CharacterSidebarCard::new(character.clone()))
                         .when(has_selected, |item| {
                             item.bg(cx.theme().sidebar_accent).child(
                                 div()
@@ -200,7 +193,14 @@ impl ListDelegate for CharacterListDelegate {
                                     .bg(cx.theme().primary),
                             )
                         }),
-                ),
+                )
+                .on_click(cx.listener(move |this, _, _, cx| {
+                    this.delegate().view_model.update(cx, |vm, cx| {
+                        vm.select_character(character.clone(), cx);
+                    });
+
+                    cx.notify();
+                })),
         )
     }
 

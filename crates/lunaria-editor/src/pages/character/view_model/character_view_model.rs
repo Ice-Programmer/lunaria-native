@@ -1,5 +1,5 @@
 use gpui_kit::component::WindowExt;
-use gpui_kit::{Context, Entity, Subscription, Window};
+use gpui_kit::{Context, Entity, Window};
 use lunaria_app::app_services::AppServices;
 use lunaria_core::character::dto::CreateCharacterDTO;
 use lunaria_core::character::service::CharacterService;
@@ -12,6 +12,7 @@ pub struct CharacterViewModel {
     query: String,
     loading: bool,
     creating: bool,
+    selected_character: Option<CharacterVO>,
     character_service: CharacterService,
 }
 
@@ -26,6 +27,7 @@ impl CharacterViewModel {
             query: String::new(),
             loading: false,
             creating: false,
+            selected_character: None,
             character_service: AppServices::require_service(cx),
         }
     }
@@ -50,6 +52,15 @@ impl CharacterViewModel {
 
     pub fn get_total(&self) -> usize {
         self.character_list.len()
+    }
+
+    pub fn current_character(&self) -> Option<&CharacterVO> {
+        self.selected_character.as_ref()
+    }
+
+    pub fn select_character(&mut self, character: CharacterVO, cx: &mut Context<Self>) {
+        self.selected_character = Some(character);
+        cx.notify();
     }
 
     pub fn set_query(&mut self, query: &str, cx: &mut Context<Self>) {
