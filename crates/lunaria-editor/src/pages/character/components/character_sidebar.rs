@@ -204,6 +204,10 @@ impl ListDelegate for CharacterListDelegate {
         )
     }
 
+    fn render_empty(&mut self, _window: &mut Window, _cx: &mut Context<ListState<Self>>) -> impl IntoElement {
+        div()
+    }
+
     fn loading(&self, cx: &App) -> bool {
         self.view_model.read(cx).is_loading()
     }
@@ -215,4 +219,6 @@ impl ListDelegate for CharacterListDelegate {
         _cx: &mut Context<ListState<Self>>,
     ) {
     }
+
+
 }

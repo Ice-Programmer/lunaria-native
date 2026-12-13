@@ -1,12 +1,12 @@
 use lunaria_core::character::model::Character;
+use sea_orm::Set;
 use sea_orm::entity::prelude::*;
 use std::path::PathBuf;
-use sea_orm::Set;
 
 #[derive(Clone, Debug, PartialEq, DeriveEntityModel)]
 #[sea_orm(table_name = "character")]
 pub struct Model {
-    #[sea_orm(primary_key, auto_increment = true)]
+    #[sea_orm(primary_key)]
     pub id: i64,
     pub name: String,
     #[sea_orm(unique)]
@@ -23,6 +23,7 @@ impl ActiveModelBehavior for ActiveModel {}
 impl From<Model> for Character {
     fn from(model: Model) -> Self {
         Self {
+            id: model.id,
             name: model.name,
             code: model.code,
             description: model.description,
@@ -42,6 +43,7 @@ impl TryFrom<Character> for ActiveModel {
             .map_err(|_| anyhow::anyhow!("avatar path is not valid UTF-8"))?;
 
         Ok(Self {
+            id: Set(character.id),
             name: Set(character.name),
             code: Set(character.code),
             description: Set(character.description),

@@ -1,5 +1,15 @@
 use crate::pages::character::view_model::character_view_model::CharacterViewModel;
-use gpui_kit::{Context, Entity, IntoElement, Render, Styled, Window};
+use crate::pages::character::windows::create_character_window::CreateCharacterWindow;
+use gpui_kit::assets::IconName;
+use gpui_kit::base::v_flex;
+use gpui_kit::component::ActiveTheme;
+use gpui_kit::component::button::{Button, ButtonVariants};
+use gpui_kit::{
+    Context, Div, Entity, FontWeight, IntoElement, ParentElement, Render, Styled, Window, div, px,
+    svg,
+};
+use lunaria_assets::images;
+use lunaria_i18n::{i18n_text, keys};
 use lunaria_ui::components::placeholder::Placeholder;
 
 pub struct CharacterContent {
@@ -12,11 +22,53 @@ impl CharacterContent {
 
         Self { view_model }
     }
+
+    pub fn render_empty(&self, cx: &mut Context<Self>) -> Div {
+        v_flex()
+            .size_full()
+            .items_center()
+            .justify_center()
+            .gap_2()
+            .child(
+                svg()
+                    .data(images::CHARACTER_EMPTY)
+                    .size(px(160.))
+                    .text_color(cx.theme().primary),
+            )
+            .child(
+                div()
+                    .text_xl()
+                    .font_weight(FontWeight::SEMIBOLD)
+                    .child(i18n_text!(
+                        keys::editor::character_page::create_character_window::NO_CHARACTER,
+                        "角色尚未创建"
+                    )),
+            )
+            .child(
+                Button::new("create-character-btn")
+                    .primary()
+                    .icon(IconName::Plus)
+                    .label(i18n_text!(
+                        keys::editor::character_page::create_character_window::TITLE,
+                        "创建角色"
+                    ))
+                    .on_click(cx.listener(|this, _, _, cx| {
+                        CreateCharacterWindow::open(cx, this.view_model.clone());
+                    })),
+            )
+    }
 }
 
 impl Render for CharacterContent {
+    fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let view_model = self.view_model.read(cx);
 
-    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        Placeholder::new("CHARACTER CONTENT").size_full()
+        if view_model.get_total() == 0 {
+            return self.render_empty(cx).into_any_element();
+        }
+
+        Placeholder::new("CHARACTER CONTENT")
+            .size_full()
+            .into_any_element()
     }
 }

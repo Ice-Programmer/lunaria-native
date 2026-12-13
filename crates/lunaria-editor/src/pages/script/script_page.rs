@@ -10,7 +10,7 @@ impl ScriptPage {
 }
 
 impl Render for ScriptPage {
-    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+    fn render(&mut self, _window: &mut Window, _cx: &mut Context<Self>) -> impl IntoElement {
         Placeholder::new("Script").size_full()
     }
 }

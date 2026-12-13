@@ -63,7 +63,7 @@ impl ImageCropper {
                 .spawn(async move { ImageCropperState::new(&path, ratio) })
                 .await;
 
-            let _ = this.update_in(cx, |this, window, cx| match image_cropper_state_result {
+            let _ = this.update_in(cx, |_, window, cx| match image_cropper_state_result {
                 Ok(crop_state) => image_cropper_window::open(crop_state, window, cx),
                 Err(error) => window.push_notification(Notification::error(error.to_string()), cx),
             });

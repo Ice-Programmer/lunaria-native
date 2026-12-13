@@ -92,3 +92,4 @@ error:
     character_name_empty: "Character name is required"
     character_code_empty: "Character code is required"
     character_code_exists: "Character code '%{code}' already exists"
+    no_character: "No Character yet"

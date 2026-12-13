@@ -1,3 +1,4 @@
+use crate::components::image_cropper::image_cropper_state::ImageCropperState;
 use crate::components::image_cropper::image_cropper_window::FOOTER_HEIGHT;
 use crate::components::image_cropper::view_model::image_cropper_view_model::ImageCropperViewModel;
 use crate::extensions::view_model_observe::observe_view;
@@ -6,9 +7,8 @@ use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::{
     Canvas, Context, CursorStyle, Div, Entity, Hsla, InteractiveElement, IntoElement, MouseButton,
     MouseDownEvent, MouseMoveEvent, MouseUpEvent, ParentElement, Pixels, Point, Render, Size,
-    Styled, Window, canvas, div, hsla, img, px, relative,
+    Styled, Window, canvas, div, img, px, relative,
 };
-use crate::components::image_cropper::image_cropper_state::ImageCropperState;
 
 #[derive(Clone, Copy)]
 enum CropCorner {
@@ -351,7 +351,7 @@ impl ImageCropperArea {
 
 impl Render for ImageCropperArea {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let height = (window.viewport_size().height - TITLE_BAR_HEIGHT - FOOTER_HEIGHT);
+        let height = window.viewport_size().height - TITLE_BAR_HEIGHT - FOOTER_HEIGHT;
         let crop_state = self.view_model.read(cx).cropper_state();
         let (image_width, image_height) = crop_state.image_size();
         let aspect_ratio = image_width as f32 / image_height as f32;

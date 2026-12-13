@@ -11,3 +11,4 @@ lunaria-di.workspace = true
 lunaria-i18n.workspace = true
 tokio.workspace = true
 tempfile.workspace = true
+idgen_rs.workspace = true

@@ -43,6 +43,7 @@ impl CharacterService {
             ));
         }
         let mut character = Character {
+            id: crate::id_generator::next_id()?,
             name: dto.character_name,
             code: dto.character_code,
             description: dto.description,

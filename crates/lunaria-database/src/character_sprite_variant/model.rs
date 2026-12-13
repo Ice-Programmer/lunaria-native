@@ -3,7 +3,7 @@ use sea_orm::*;
 #[derive(Clone, Debug, PartialEq, DeriveEntityModel)]
 #[sea_orm(table_name = "character_sprite_variant")]
 pub struct Model {
-    #[sea_orm(primary_key, auto_increment = true)]
+    #[sea_orm(primary_key)]
     pub id: i64,
 
     #[sea_orm(unique_key = "character_sprite_variant_code")]

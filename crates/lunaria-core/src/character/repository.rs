@@ -1,7 +1,6 @@
 use crate::character::model::Character;
 use anyhow::Result;
 use async_trait::async_trait;
-use crate::character::dto::CreateCharacterDTO;
 
 #[async_trait]
 pub trait CharacterRepository: Send + Sync {

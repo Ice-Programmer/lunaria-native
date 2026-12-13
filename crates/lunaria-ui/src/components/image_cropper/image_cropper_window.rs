@@ -72,7 +72,7 @@ pub fn open(crop_state: ImageCropperState, window: &mut Window, cx: &mut Context
         cx,
         move |_, cx| {
             ImageCropperEditor::new(
-                cx.new(|cx| ImageCropperViewModel::new(crop_state, avatar_entry)),
+                cx.new(|_| ImageCropperViewModel::new(crop_state, avatar_entry)),
                 cx,
             )
         },

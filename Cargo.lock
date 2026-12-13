@@ -3443,6 +3443,15 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "b9e0384b61958566e926dc50660321d12159025e767c18e043daf26b70104c39"
 
 [[package]]
+name = "idgen_rs"
+version = "0.2.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "60934c6a7f60af409f2060cc08ecf27d5fd0442fbebdb93287617ea74739823c"
+dependencies = [
+ "chrono",
+]
+
+[[package]]
 name = "idna"
 version = "1.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3996,6 +4005,7 @@ version = "0.1.0"
 dependencies = [
  "anyhow",
  "async-trait",
+ "idgen_rs",
  "lunaria-di",
  "lunaria-i18n",
  "serde",
@@ -4034,6 +4044,7 @@ dependencies = [
  "gpui-kit",
  "image",
  "lunaria-app",
+ "lunaria-assets",
  "lunaria-core",
  "lunaria-i18n",
  "lunaria-ui",

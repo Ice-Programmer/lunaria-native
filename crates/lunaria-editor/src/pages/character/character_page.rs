@@ -28,7 +28,7 @@ impl CharacterPage {
 }
 
 impl Render for CharacterPage {
-    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+    fn render(&mut self, _window: &mut Window, _cx: &mut Context<Self>) -> impl IntoElement {
         h_flex()
             .relative()
             .size_full()

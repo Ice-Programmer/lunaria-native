@@ -1,4 +1,3 @@
-use super::image_cropper_state::ImageCropperState;
 use crate::components::image_cropper::components::image_cropper_area::ImageCropperArea;
 use crate::components::image_cropper::components::image_cropper_footer::ImageCropperFooter;
 use crate::components::image_cropper::view_model::image_cropper_view_model::ImageCropperViewModel;
