@@ -12,8 +12,9 @@ pub struct CharacterSpriteSet {
     pub code: String,
 }
 
-pub struct CharacterSpriteVaraint {
+pub struct CharacterSpriteVariant {
     pub name: String,
     pub code: String,
     pub image_path: PathBuf,
+    pub is_default: bool,
 }

@@ -183,7 +183,7 @@ async fn create_all_table(tx: &sea_orm::DatabaseTransaction) -> Result<()> {
     create_table(tx, project_meta::Entity).await?;
     create_table(tx, crate::character::model::Entity).await?;
     create_table(tx, crate::character_sprite_set::model::Entity).await?;
-    create_table(tx, crate::character_sprite_varaint::model::Entity).await?;
+    create_table(tx, crate::character_sprite_variant::model::Entity).await?;
 
     Ok(())
 }

@@ -1,11 +1,12 @@
 mod app_database;
+pub mod character;
+pub mod character_sprite_set;
 mod connection;
 mod manager;
 pub mod project;
-mod utils;
 pub mod settings;
-pub mod character;
-pub mod character_sprite_set;
-pub mod character_sprite_varaint;
+mod utils;
+
+pub mod character_sprite_variant;
 
 pub use manager::DatabaseManager;
