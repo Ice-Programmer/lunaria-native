@@ -2,15 +2,15 @@ use crate::components::image_cropper::image_cropper::ImageCropper;
 use crate::components::image_cropper::image_cropper_editor::ImageCropperEditor;
 use crate::components::image_cropper::image_cropper_state::ImageCropperState;
 use crate::components::image_cropper::view_model::image_cropper_view_model::ImageCropperViewModel;
-use lunaria_i18n::{i18n_text, keys};
 use crate::window::custom_window;
 use crate::window::custom_window::WindowConfig;
 use gpui_kit::component::TITLE_BAR_HEIGHT;
 use gpui_kit::{App, AppContext, Context, Pixels, Size, Window, px, size};
+use lunaria_i18n::{i18n_text, keys};
 
 pub(crate) const FOOTER_HEIGHT: Pixels = px(56.);
 const MIN_PREVIEW_LONG_EDGE: f32 = 640.0;
-const MIN_INITIAL_WINDOW_WIDTH: Pixels = px(320.);
+const MIN_WINDOW_WIDTH: Pixels = px(500.);
 
 /// 根据原图尺寸和当前显示屏的可用空间，计算 cropper_window 初始宽高
 fn calculate_crop_window_size(
@@ -48,10 +48,7 @@ fn calculate_crop_window_size(
     let (preview_width, preview_height) = (px(width * scale), px(height * scale));
 
     size(
-        preview_width
-            .min(max_width)
-            .max(MIN_INITIAL_WINDOW_WIDTH.min(max_width))
-            .round(),
+        preview_width.min(max_width).max(MIN_WINDOW_WIDTH).round(),
         (preview_height + control_height).min(max_height).round(),
     )
 }
