@@ -10,7 +10,9 @@ members = [
     "crates/lunaria-settings",
     "crates/lunaria-app",
     "crates/lunaria-editor",
-    "crates/lunaria-macros", "crates/lunaria-di",
+    "crates/lunaria-macros",
+    "crates/lunaria-di",
+    "crates/lunaria-cli",
 ]
 
 default-members = [
@@ -62,3 +64,5 @@ syn = { version = "2", features = ["full"] }
 inventory = "0.3"
 image = { version = "0.25.10", default-features = false, features = ["png", "jpeg"] }
 idgen_rs = "0.2.0"
+clap = { version = "4", features = ["derive"] }
+tabled = { version = "0.22", features = ["ansi"] }

@@ -8,5 +8,6 @@ pub mod settings;
 mod utils;
 
 pub mod character_sprite_variant;
+pub mod bootstrap;
 
 pub use manager::DatabaseManager;

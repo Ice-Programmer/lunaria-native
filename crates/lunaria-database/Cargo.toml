@@ -13,3 +13,4 @@ tempfile.workspace = true
 serde_json.workspace = true
 serde.workspace = true
 lunaria-di.workspace = true
+dirs.workspace = true

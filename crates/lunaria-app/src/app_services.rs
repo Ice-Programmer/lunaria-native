@@ -1,47 +1,33 @@
-use std::{fmt::Display, future::Future, sync::Arc};
+use std::{fmt::Display, future::Future};
 
 use gpui_kit::{App, Context, Global};
-use lunaria_database::DatabaseManager;
-use lunaria_di::{Backend, BuildService, RepositoryResolver, SourceKind, resolve_repository};
+use lunaria_di::BuildService;
+use lunaria_di::container::ServiceContainer;
 use tokio::runtime::Handle;
 
 #[derive(Clone)]
 pub struct AppServices {
     pub runtime: Handle,
-    backend: Backend,
-    source_kinds: SourceKind,
+    container: ServiceContainer,
 }
 
 impl Global for AppServices {}
 
-impl RepositoryResolver for AppServices {
-    fn current_repository<T: 'static>(&self) -> anyhow::Result<T> {
-        resolve_repository(self.source_kinds, &self.backend)
+impl AppServices {
+    pub fn new(container: ServiceContainer) -> Self {
+        Self { runtime: Handle::current(), container }
+    }
+
+    pub fn service<T: BuildService<ServiceContainer>>(&self) -> anyhow::Result<T> {
+        self.container.service()
+    }
+
+    pub fn require_service<T: BuildService<ServiceContainer>>(cx: &App) -> T {
+        cx.global::<Self>().service::<T>().expect("failed to resolve service")
     }
 }
 
 impl AppServices {
-    pub fn service<T: BuildService<Self>>(&self) -> anyhow::Result<T> {
-        T::build(self)
-    }
-
-    pub fn require_service<T: BuildService<Self>>(cx: &App) -> T {
-        cx.global::<Self>()
-            .service::<T>()
-            .expect("failed to resolve service")
-    }
-}
-
-impl AppServices {
-    pub async fn new(databases: Arc<DatabaseManager>, runtime: Handle) -> Self {
-        Self {
-            runtime,
-            backend: databases,
-            // currently fixed Local
-            source_kinds: SourceKind::Local,
-        }
-    }
-
     pub fn run<R, E, F, O>(
         cx: &mut App,
         operation: impl FnOnce(Self) -> F,

@@ -17,33 +17,17 @@ use lunaria_app::setting::shortcuts::bindings::init_bindings;
 use lunaria_app::setting::shortcuts::state::ShortcutState;
 use lunaria_core::settings::language::service::LanguageService;
 use lunaria_core::settings::shortcuts::service::ShortcutService;
-use lunaria_database::DatabaseManager;
+use lunaria_database::bootstrap::init_services;
 use lunaria_settings::settings_window;
 use lunaria_ui::ThemeManager;
-use std::path::PathBuf;
-use std::sync::Arc;
-use tokio::runtime::Handle;
-
-// get Lunaria app directory
-fn app_data_directory() -> PathBuf {
-    dirs::data_local_dir()
-        .expect("Failed to locate the operating system application data directory")
-        .join("Lunaria")
-}
 
 #[tokio::main]
 async fn main() {
-    // get the application data directory
-    let app_data_directory = app_data_directory();
+    let container = init_services()
+        .await
+        .expect("Failed to initialize Lunaria services");
 
-    // init app database
-    let databases = Arc::new(
-        DatabaseManager::initialize(&app_data_directory)
-            .await
-            .expect("Failed to initialize Lunaria databases"),
-    );
-
-    let app_services = AppServices::new(databases, Handle::current()).await;
+    let app_services = AppServices::new(container);
 
     let init_language = app_services
         .service::<LanguageService>()
