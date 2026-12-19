@@ -6,8 +6,8 @@ use gpui_kit::component::{ActiveTheme, Icon, TITLE_BAR_HEIGHT};
 use gpui_kit::{Context, IntoElement, ParentElement, Render, Styled, Window, px};
 use lunaria_app::setting::shortcuts::bindings::OpenSettings;
 use lunaria_core::project::Project;
-use lunaria_ui::components::title_bar_padding::TITLE_BAR_LEFT_PADDING;
 use lunaria_i18n::{i18n_text, keys};
+use lunaria_ui::components::title_bar_padding::TITLE_BAR_LEFT_PADDING;
 
 pub struct EditorTitleBar {
     project: Project,
@@ -69,6 +69,8 @@ impl Render for EditorTitleBar {
             .justify_between()
             .h(TITLE_BAR_HEIGHT)
             .pl(TITLE_BAR_LEFT_PADDING)
+            .border_b_1()
+            .border_color(cx.theme().border)
             .child(self.render_project_menu_button(cx))
             .child(self.render_title_bar_action(cx))
     }

@@ -1,3 +1,4 @@
+use crate::pages::character::components::character_sprite_toolbar::CharacterSpriteToolbar;
 use crate::pages::character::view_model::character_view_model::CharacterViewModel;
 use crate::pages::character::windows::create_character_window::CreateCharacterWindow;
 use gpui_kit::assets::IconName;
@@ -5,8 +6,8 @@ use gpui_kit::base::v_flex;
 use gpui_kit::component::ActiveTheme;
 use gpui_kit::component::button::{Button, ButtonVariants};
 use gpui_kit::{
-    Context, Div, Entity, FontWeight, IntoElement, ParentElement, Render, Styled, Window, div, px,
-    svg,
+    AppContext, Context, Div, Entity, FontWeight, IntoElement, ParentElement, Render, Styled,
+    Window, div, px, svg,
 };
 use lunaria_assets::images;
 use lunaria_i18n::{i18n_text, keys};
@@ -14,13 +15,17 @@ use lunaria_ui::components::placeholder::Placeholder;
 
 pub struct CharacterContent {
     view_model: Entity<CharacterViewModel>,
+    character_content_toolbar: Entity<CharacterSpriteToolbar>,
 }
 
 impl CharacterContent {
     pub fn new(cx: &mut Context<Self>, view_model: Entity<CharacterViewModel>) -> Self {
         CharacterViewModel::subscribe(&view_model, cx);
 
-        Self { view_model }
+        Self {
+            view_model,
+            character_content_toolbar: cx.new(|_| CharacterSpriteToolbar::new()),
+        }
     }
 
     pub fn render_empty(&self, cx: &mut Context<Self>) -> Div {
@@ -64,11 +69,12 @@ impl Render for CharacterContent {
         let view_model = self.view_model.read(cx);
 
         if view_model.get_total() == 0 {
-            return self.render_empty(cx).into_any_element();
+            return self.render_empty(cx);
         }
 
-        Placeholder::new("CHARACTER CONTENT")
+        v_flex()
             .size_full()
-            .into_any_element()
+            .child(self.character_content_toolbar.clone())
+            .child(Placeholder::new("CHARACTER CONTENT").size_full())
     }
 }
