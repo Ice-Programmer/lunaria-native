@@ -10,6 +10,9 @@ common:
   operation: "操作"
   description: "紹介文"
   confirm: "確認"
+  copy: "コビー"
+  paste: "貼り付け"
+  select_all: "すべて選択"
   image_cropper:
     upload_image: "選択"
     crop_image: "画像のトリミング"

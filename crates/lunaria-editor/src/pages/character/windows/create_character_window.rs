@@ -5,14 +5,14 @@ use gpui_kit::base::input::{InputState, TextareaState};
 use gpui_kit::base::{h_flex, v_flex};
 use gpui_kit::component::button::{Button, ButtonVariants};
 use gpui_kit::component::form::{Field, Form};
-use gpui_kit::component::input::Textarea;
 use gpui_kit::{
     App, AppContext, Context, Div, Entity, IntoElement, ParentElement, Render, Styled, Window, div,
-    px, rems, size,
+    px, size,
 };
 use lunaria_i18n::{i18n_text, keys};
 use lunaria_ui::components::custom_field::CustomField;
 use lunaria_ui::components::custom_input::CustomInput;
+use lunaria_ui::components::custom_textarea::CustomTextarea;
 use lunaria_ui::components::image_cropper::image_cropper::{ImageCropper, ImageProps};
 use lunaria_ui::extensions::input_18n::InputI18nExt;
 use lunaria_ui::window::custom_window;
@@ -131,7 +131,7 @@ impl CreateCharacterWindow {
             Form::new().child(
                 Field::new()
                     .label(i18n_text!(keys::common::DESCRIPTION, "简介"))
-                    .child(Textarea::new(&self.character_desc).w_full().h(rems(6.))),
+                    .child(CustomTextarea::new(&self.character_desc)),
             ),
         )
     }

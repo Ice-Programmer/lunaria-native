@@ -10,6 +10,9 @@ common:
   operation: "Operation"
   description: "Description"
   confirm: "Confirm"
+  copy: "Copy"
+  paste: "Paste"
+  select_all: "Select All"
   image_cropper:
     upload_image: "Upload Image"
     crop_image: "Crop Image"
