@@ -1,27 +1,16 @@
-use crate::DatabaseManager;
+use crate::LocalRepository;
 use anyhow::Result;
 use async_trait::async_trait;
 use lunaria_core::settings::shortcuts::model::ShortcutOverrides;
 use lunaria_core::settings::shortcuts::repository::{ShortcutChange, ShortcutRepository};
 use lunaria_di::{SourceKind, repository};
 use sea_orm::TransactionTrait;
-use std::sync::Arc;
 
 const SHORTCUTS_KEY: &str = "shortcuts";
 
-pub struct Repository {
-    databases: Arc<DatabaseManager>,
-}
-
-impl Repository {
-    pub fn new(databases: Arc<DatabaseManager>) -> Arc<Self> {
-        Arc::new(Self { databases })
-    }
-}
-
 #[async_trait]
 #[repository(key = SourceKind::Local)]
-impl ShortcutRepository for Repository {
+impl ShortcutRepository for LocalRepository {
     async fn load(&self) -> Result<ShortcutOverrides> {
         let overrides =
             super::load_setting::<ShortcutOverrides>(self.databases.app_database(), SHORTCUTS_KEY)

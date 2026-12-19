@@ -1,7 +1,7 @@
-use std::{path::PathBuf, sync::Arc};
+use std::path::PathBuf;
 
 use super::{database::ProjectDatabase, recent_project};
-use crate::manager::DatabaseManager;
+use crate::LocalRepository;
 use crate::utils::unix_timestamp_secs;
 use anyhow::{Context, Result, bail};
 use async_trait::async_trait;
@@ -11,15 +11,7 @@ use sea_orm::{
     ActiveModelTrait, ColumnTrait, EntityTrait, IntoActiveModel, QueryFilter, QueryOrder, Set,
 };
 
-pub struct Repository {
-    databases: Arc<DatabaseManager>,
-}
-
-impl Repository {
-    pub fn new(databases: Arc<DatabaseManager>) -> Self {
-        Self { databases }
-    }
-
+impl LocalRepository {
     async fn save_recent_project(
         &self,
         name: &str,
@@ -57,7 +49,7 @@ impl Repository {
 
 #[async_trait]
 #[repository(key = SourceKind::Local)]
-impl ProjectRepository for Repository {
+impl ProjectRepository for LocalRepository {
     async fn create(&self, name: String, parent_directory: PathBuf) -> Result<Project> {
         let timestamp = unix_timestamp_secs()?;
         let project_database = ProjectDatabase::create(&parent_directory, &name, timestamp).await?;

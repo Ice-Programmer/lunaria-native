@@ -1,4 +1,4 @@
-use crate::DatabaseManager;
+use crate::LocalRepository;
 use crate::character::model;
 use anyhow::Result;
 use async_trait::async_trait;
@@ -6,21 +6,10 @@ use lunaria_core::character::model::Character;
 use lunaria_core::character::repository::CharacterRepository;
 use lunaria_di::{SourceKind, repository};
 use sea_orm::{ActiveModelTrait, ColumnTrait, EntityTrait, QueryFilter, SelectExt};
-use std::sync::Arc;
-
-pub struct Repository {
-    databases: Arc<DatabaseManager>,
-}
-
-impl Repository {
-    pub fn new(databases: Arc<DatabaseManager>) -> Arc<Self> {
-        Arc::new(Self { databases })
-    }
-}
 
 #[async_trait]
 #[repository(key = SourceKind::Local)]
-impl CharacterRepository for Repository {
+impl CharacterRepository for LocalRepository {
     async fn create(&self, character: Character) -> Result<()> {
         let project_db = self.databases.current_project_database().await?;
 
