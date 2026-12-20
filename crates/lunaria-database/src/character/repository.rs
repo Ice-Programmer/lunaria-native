@@ -11,7 +11,7 @@ use sea_orm::{ActiveModelTrait, ColumnTrait, EntityTrait, QueryFilter, SelectExt
 #[repository(key = SourceKind::Local)]
 impl CharacterRepository for LocalRepository {
     async fn create(&self, character: Character) -> Result<()> {
-        let project_db = self.databases.current_project_database().await?;
+        let project_db = self.project_db().await?;
 
         model::ActiveModel::try_from(character)?
             .insert(&project_db.connection)
@@ -21,7 +21,7 @@ impl CharacterRepository for LocalRepository {
     }
 
     async fn list(&self) -> Result<Vec<Character>> {
-        let project_db = self.databases.current_project_database().await?;
+        let project_db = self.project_db().await?;
 
         let character_list = model::Entity::find()
             .order_by_id_asc()
@@ -34,7 +34,7 @@ impl CharacterRepository for LocalRepository {
         Ok(character_list)
     }
     async fn exists_by_code(&self, code: &str) -> Result<bool> {
-        let project_db = self.databases.current_project_database().await?;
+        let project_db = self.project_db().await?;
 
         let exists = model::Entity::find()
             .filter(model::Column::Code.eq(code))

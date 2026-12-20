@@ -1,3 +1,4 @@
+use lunaria_core::character_sprite_set::model::CharacterSpriteSet;
 use sea_orm::*;
 
 #[derive(Clone, Debug, PartialEq, DeriveEntityModel)]
@@ -33,3 +34,13 @@ impl RelationTrait for Relation {
 }
 
 impl ActiveModelBehavior for ActiveModel {}
+
+impl From<Model> for CharacterSpriteSet {
+    fn from(model: Model) -> Self {
+        Self {
+            character_id: model.character_id,
+            name: model.name,
+            code: model.code,
+        }
+    }
+}
