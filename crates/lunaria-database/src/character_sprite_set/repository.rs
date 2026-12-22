@@ -10,7 +10,7 @@ use sea_orm::{ColumnTrait, EntityTrait, QueryFilter};
 #[async_trait]
 #[repository(key = SourceKind::Local)]
 impl CharacterSpriteSetRepository for LocalRepository {
-    async fn list(&self, character_id: i64) -> Result<Vec<CharacterSpriteSet>> {
+    async fn list_by_character_id(&self, character_id: i64) -> Result<Vec<CharacterSpriteSet>> {
         let project_db = self.project_db().await?;
 
         let character_sprite_set_list = model::Entity::find()
