@@ -38,9 +38,24 @@ impl ActiveModelBehavior for ActiveModel {}
 impl From<Model> for CharacterSpriteSet {
     fn from(model: Model) -> Self {
         Self {
+            id: model.id,
             character_id: model.character_id,
             name: model.name,
             code: model.code,
         }
+    }
+}
+
+impl TryFrom<CharacterSpriteSet> for ActiveModel {
+    type Error = anyhow::Error;
+
+    fn try_from(sprite: CharacterSpriteSet) -> anyhow::Result<Self> {
+        Ok(Self {
+            id: Set(sprite.character_id),
+            character_id: Set(sprite.character_id),
+            name: Set(sprite.name),
+            code: Set(sprite.code),
+            ..Default::default()
+        })
     }
 }

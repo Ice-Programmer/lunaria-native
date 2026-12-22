@@ -5,13 +5,19 @@ use async_trait::async_trait;
 use lunaria_core::character_sprite_set::model::CharacterSpriteSet;
 use lunaria_core::character_sprite_set::repository::CharacterSpriteSetRepository;
 use lunaria_di::{SourceKind, repository};
-use sea_orm::{ColumnTrait, EntityTrait, QueryFilter};
+use sea_orm::{ActiveModelTrait, ColumnTrait, EntityTrait, QueryFilter};
 
 #[async_trait]
 #[repository(key = SourceKind::Local)]
 impl CharacterSpriteSetRepository for LocalRepository {
     async fn create(&self, character_sprite_set: CharacterSpriteSet) -> Result<()> {
-        todo!()
+        let project_db = self.project_db().await?;
+
+        model::ActiveModel::try_from(character_sprite_set)?
+            .insert(&project_db.connection)
+            .await?;
+
+        Ok(())
     }
 
     async fn list_by_character_id(&self, character_id: i64) -> Result<Vec<CharacterSpriteSet>> {
