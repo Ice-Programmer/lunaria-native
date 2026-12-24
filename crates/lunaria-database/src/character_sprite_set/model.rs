@@ -51,7 +51,7 @@ impl TryFrom<CharacterSpriteSet> for ActiveModel {
 
     fn try_from(sprite: CharacterSpriteSet) -> anyhow::Result<Self> {
         Ok(Self {
-            id: Set(sprite.character_id),
+            id: Set(sprite.id),
             character_id: Set(sprite.character_id),
             name: Set(sprite.name),
             code: Set(sprite.code),
