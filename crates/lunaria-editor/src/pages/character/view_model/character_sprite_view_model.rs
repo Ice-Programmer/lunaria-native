@@ -1,0 +1,86 @@
+use gpui_kit::Context;
+use gpui_kit::component::WindowExt;
+use lunaria_app::app_services::AppServices;
+use lunaria_core::character_sprite_set::service::CharacterSpriteSetService;
+use lunaria_core::character_sprite_set::vo::CharacterSpriteSetVO;
+use lunaria_ui::components::custom_notification::Notification;
+
+pub struct CharacterSpriteViewModel {
+    sprite_set_list: Vec<CharacterSpriteSetVO>,
+    loading: bool,
+    character_id: Option<i64>,
+    sprite_set_service: CharacterSpriteSetService,
+}
+
+impl CharacterSpriteViewModel {
+    pub fn new(cx: &mut Context<Self>) -> Self {
+        Self {
+            sprite_set_list: Vec::new(),
+            loading: false,
+            character_id: None,
+            sprite_set_service: AppServices::require_service(cx),
+        }
+    }
+
+    pub fn sprite_set_list(&self) -> &Vec<CharacterSpriteSetVO> {
+        &self.sprite_set_list
+    }
+
+    pub fn loading(&self) -> bool {
+        self.loading
+    }
+
+    pub fn set_character_id(&mut self, character_id: Option<i64>, cx: &mut Context<Self>) {
+        if self.character_id == character_id {
+            return;
+        }
+
+        self.character_id = character_id;
+        self.sprite_set_list.clear();
+        self.loading = false;
+        cx.notify();
+
+        self.list_sprite_set(cx);
+    }
+
+    pub fn list_sprite_set(&mut self, cx: &mut Context<Self>) {
+        if self.loading {
+            return;
+        }
+
+        // 未选中角色
+        let Some(character_id) = self.character_id else {
+            return;
+        };
+
+        self.loading = true;
+        cx.notify();
+
+        let service = self.sprite_set_service.clone();
+
+        AppServices::run_future(
+            cx,
+            async move { service.list_character_sprite_set(character_id).await },
+            move |vm, result, cx| {
+                // 已切换角色，忽略本次查询结果
+                if vm.character_id != Some(character_id) {
+                    return;
+                }
+
+                vm.loading = false;
+
+                match result {
+                    Ok(sets) => vm.sprite_set_list = sets,
+                    Err(message) => {
+                        let entity_id = cx.entity_id();
+                        cx.with_window(entity_id, |window, cx| {
+                            window.push_notification(Notification::error(message), cx);
+                        });
+                    }
+                }
+
+                cx.notify();
+            },
+        );
+    }
+}
