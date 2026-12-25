@@ -4175,11 +4175,11 @@ name = "lunaria-editor"
 version = "0.1.0"
 dependencies = [
  "gpui-kit",
- "image",
  "lunaria-app",
  "lunaria-assets",
  "lunaria-core",
  "lunaria-i18n",
+ "lunaria-macros",
  "lunaria-ui",
 ]
 

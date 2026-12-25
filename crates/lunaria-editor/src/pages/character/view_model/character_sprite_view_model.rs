@@ -3,8 +3,10 @@ use gpui_kit::component::WindowExt;
 use lunaria_app::app_services::AppServices;
 use lunaria_core::character_sprite_set::service::CharacterSpriteSetService;
 use lunaria_core::character_sprite_set::vo::CharacterSpriteSetVO;
+use lunaria_macros::view_model;
 use lunaria_ui::components::custom_notification::Notification;
 
+#[view_model]
 pub struct CharacterSpriteViewModel {
     sprite_set_list: Vec<CharacterSpriteSetVO>,
     loading: bool,

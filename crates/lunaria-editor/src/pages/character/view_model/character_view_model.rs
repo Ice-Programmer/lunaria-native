@@ -1,12 +1,14 @@
 use gpui_kit::component::WindowExt;
-use gpui_kit::{Context, Entity, Window};
+use gpui_kit::{Context, Window};
 use lunaria_app::app_services::AppServices;
 use lunaria_core::character::dto::CreateCharacterDTO;
 use lunaria_core::character::service::CharacterService;
 use lunaria_core::character::vo::CharacterVO;
+use lunaria_macros::view_model;
 use lunaria_ui::components::custom_notification::Notification;
 use lunaria_ui::components::image_cropper::image_cropper_state::ImageCropperState;
 
+#[view_model]
 pub struct CharacterViewModel {
     character_list: Vec<CharacterVO>,
     query: String,
@@ -17,10 +19,6 @@ pub struct CharacterViewModel {
 }
 
 impl CharacterViewModel {
-    pub fn subscribe<T: 'static>(view_model: &Entity<Self>, cx: &mut Context<T>) {
-        cx.observe(view_model, |_, _, cx| cx.notify()).detach();
-    }
-
     pub fn new(cx: &mut Context<Self>) -> Self {
         Self {
             character_list: Vec::new(),

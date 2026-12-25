@@ -10,4 +10,4 @@ lunaria-core.workspace = true
 lunaria-i18n.workspace = true
 lunaria-ui.workspace = true
 lunaria-assets.workspace = true
-image.workspace = true
+lunaria-macros.workspace = true

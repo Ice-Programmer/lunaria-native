@@ -1,4 +1,5 @@
 use crate::pages::character::components::character_sprite_toolbar::CharacterSpriteToolbar;
+use crate::pages::character::view_model::character_sprite_view_model::CharacterSpriteViewModel;
 use crate::pages::character::view_model::character_view_model::CharacterViewModel;
 use crate::pages::character::windows::create_character_window::CreateCharacterWindow;
 use gpui_kit::assets::IconName;
@@ -14,16 +15,30 @@ use lunaria_i18n::{i18n_text, keys};
 use lunaria_ui::components::placeholder::Placeholder;
 
 pub struct CharacterContent {
-    view_model: Entity<CharacterViewModel>,
+    character_view_model: Entity<CharacterViewModel>,
+    sprite_view_model: Entity<CharacterSpriteViewModel>,
     character_content_toolbar: Entity<CharacterSpriteToolbar>,
 }
 
 impl CharacterContent {
     pub fn new(cx: &mut Context<Self>, view_model: Entity<CharacterViewModel>) -> Self {
-        CharacterViewModel::subscribe(&view_model, cx);
+        let sprite_view_model = cx.new(CharacterSpriteViewModel::new);
+
+        // 监听角色变化，并同步立绘
+        CharacterViewModel::subscribe_with(&view_model, cx, |this, vm, cx| {
+            let character_id = vm.read(cx).current_character().map(|c| c.id);
+
+            this.sprite_view_model.update(cx, |vm, cx| {
+                vm.set_character_id(character_id, cx);
+            });
+        });
+
+        // 监听 sprite
+        CharacterSpriteViewModel::subscribe(&sprite_view_model, cx);
 
         Self {
-            view_model,
+            character_view_model: view_model,
+            sprite_view_model,
             character_content_toolbar: cx.new(|_| CharacterSpriteToolbar::new()),
         }
     }
@@ -58,7 +73,7 @@ impl CharacterContent {
                         "创建角色"
                     ))
                     .on_click(cx.listener(|this, _, _, cx| {
-                        CreateCharacterWindow::open(cx, this.view_model.clone());
+                        CreateCharacterWindow::open(cx, this.character_view_model.clone());
                     })),
             )
     }
@@ -66,7 +81,7 @@ impl CharacterContent {
 
 impl Render for CharacterContent {
     fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let view_model = self.view_model.read(cx);
+        let view_model = self.character_view_model.read(cx);
 
         if view_model.get_total() == 0 {
             return self.render_empty(cx);
