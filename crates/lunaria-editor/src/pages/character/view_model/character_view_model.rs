@@ -148,7 +148,16 @@ impl CharacterViewModel {
 
         AppServices::run_future(cx, async move { service.list().await }, |vm, result, cx| {
             match result {
-                Ok(characters) => vm.character_list = characters,
+                Ok(characters) => {
+                    // 优先保留当前选中的角色，否则默认选中第一个
+                    vm.selected_character = vm
+                        .current_character()
+                        .and_then(|current| characters.iter().find(|c| c.id == current.id))
+                        .or_else(|| characters.first())
+                        .cloned();
+
+                    vm.character_list = characters
+                }
                 Err(message) => {
                     let entity_id = cx.entity_id();
                     cx.with_window(entity_id, |window, cx| {

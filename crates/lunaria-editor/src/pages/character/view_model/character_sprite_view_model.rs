@@ -28,6 +28,10 @@ impl CharacterSpriteViewModel {
         &self.sprite_set_list
     }
 
+    pub fn get_sprite_total(&self) -> usize {
+        self.sprite_set_list.len()
+    }
+
     pub fn loading(&self) -> bool {
         self.loading
     }
