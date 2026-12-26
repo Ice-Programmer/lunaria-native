@@ -8,3 +8,4 @@ pub mod image_cropper;
 pub mod custom_field;
 pub mod cache_image;
 pub mod custom_textarea;
+pub mod empty_state;

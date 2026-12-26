@@ -7,11 +7,11 @@ use gpui_kit::base::v_flex;
 use gpui_kit::component::ActiveTheme;
 use gpui_kit::component::button::{Button, ButtonVariants};
 use gpui_kit::{
-    AppContext, Context, Div, Entity, FontWeight, IntoElement, ParentElement, Render, Styled,
-    Window, div, px, svg,
+    AppContext, Context, Entity, IntoElement, ParentElement, Render, Styled, Window, px, svg,
 };
 use lunaria_assets::images;
 use lunaria_i18n::{i18n_text, keys};
+use lunaria_ui::components::empty_state::EmptyState;
 use lunaria_ui::components::placeholder::Placeholder;
 
 pub struct CharacterContent {
@@ -43,53 +43,73 @@ impl CharacterContent {
         }
     }
 
-    pub fn render_empty(&self, cx: &mut Context<Self>) -> Div {
-        v_flex()
-            .size_full()
-            .items_center()
-            .justify_center()
-            .gap_2()
-            .child(
-                svg()
-                    .data(images::CHARACTER_EMPTY)
-                    .size(px(160.))
-                    .text_color(cx.theme().primary),
-            )
-            .child(
-                div()
-                    .text_xl()
-                    .font_weight(FontWeight::SEMIBOLD)
-                    .child(i18n_text!(
-                        keys::editor::character_page::create_character_window::NO_CHARACTER,
-                        "角色尚未创建"
-                    )),
-            )
-            .child(
-                Button::new("create-character-btn")
-                    .primary()
-                    .icon(IconName::Plus)
-                    .label(i18n_text!(
-                        keys::editor::character_page::create_character_window::TITLE,
-                        "创建角色"
-                    ))
-                    .on_click(cx.listener(|this, _, _, cx| {
-                        CreateCharacterWindow::open(cx, this.character_view_model.clone());
-                    })),
-            )
+    pub fn render_empty(&self, cx: &mut Context<Self>) -> impl IntoElement {
+        EmptyState::new(i18n_text!(
+            keys::editor::character_page::create_character_window::NO_CHARACTER,
+            "角色尚未创建"
+        ))
+        .illustration(
+            svg()
+                .data(images::CHARACTER_EMPTY)
+                .size(px(160.))
+                .text_color(cx.theme().primary),
+        )
+        .action(
+            Button::new("create-character-btn")
+                .primary()
+                .icon(IconName::Plus)
+                .label(i18n_text!(
+                    keys::editor::character_page::create_character_window::TITLE,
+                    "创建角色"
+                ))
+                .on_click(cx.listener(|this, _, _, cx| {
+                    CreateCharacterWindow::open(cx, this.character_view_model.clone());
+                })),
+        )
+    }
+
+    pub fn render_sprite_empty(&self, cx: &mut Context<Self>) -> impl IntoElement {
+        EmptyState::new(i18n_text!(
+            keys::editor::character_page::sprite::NO_SPRITE_SETS,
+            "还没有立绘组"
+        ))
+        .illustration(
+            svg()
+                .data(images::CHARACTER_SPRITE_EMPTY)
+                .w(px(200.))
+                .h(px(108.))
+                .text_color(cx.theme().primary),
+        )
+        .description(i18n_text!(
+            keys::editor::character_page::sprite::SPRITE_SET_HINT,
+            "按服装或姿势分组，再添加表情差分"
+        ))
+        .action(
+            Button::new("create-sprite-set-btn")
+                .primary()
+                .icon(IconName::Plus)
+                .label(i18n_text!(
+                    keys::editor::character_page::sprite::CREATE_SPRITE_SET,
+                    "新建立绘组"
+                )),
+        )
     }
 }
 
 impl Render for CharacterContent {
     fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let view_model = self.character_view_model.read(cx);
+        if self.character_view_model.read(cx).get_total() == 0 {
+            return self.render_empty(cx).into_any_element();
+        }
 
-        if view_model.get_total() == 0 {
-            return self.render_empty(cx);
+        if self.sprite_view_model.read(cx).get_sprite_total() == 0 {
+            return self.render_sprite_empty(cx).into_any_element();
         }
 
         v_flex()
             .size_full()
             .child(self.character_content_toolbar.clone())
             .child(Placeholder::new("CHARACTER CONTENT").size_full())
+            .into_any_element()
     }
 }

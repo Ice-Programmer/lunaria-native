@@ -89,6 +89,11 @@ editor:
       character_code_help: "スクリプト内のキャラをIDで検索"
       character_avatar: "アイコン"
       no_character: "キャラクター未作成"
+    sprite:
+      no_sprite_sets: "立ち絵グループ未作成"
+      sprite_set_hint: "衣装やポーズで分けて、表情差分を追加"
+      create_sprite_set: "新規作成"
+
 
 
 error:

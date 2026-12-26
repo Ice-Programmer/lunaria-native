@@ -89,6 +89,10 @@ editor:
       character_code_help: "用于在脚本中快速定位角色的标识"
       character_avatar: "角色头像"
       no_character: "尚未创建角色"
+    sprite:
+      no_sprite_sets: "还没有立绘组"
+      sprite_set_hint: "按服装或姿势分组，再添加表情差分"
+      create_sprite_set: "新建立绘组"
 
 
 error:

@@ -88,6 +88,11 @@ editor:
       character_code_placeholder: "e.g. sorakado_kuma"
       character_code_help: "ID for finding this character in scripts"
       character_avatar: "Character Avatar"
+      no_character: "No Character yet"
+    sprite:
+      no_sprite_sets: "No sprite sets yet"
+      sprite_set_hint: "Group sprites by outfit or pose, then add variants"
+      create_sprite_set: "Create Sprite Set"
 
 
 error:
@@ -95,4 +100,3 @@ error:
     character_name_empty: "Character name is required"
     character_code_empty: "Character code is required"
     character_code_exists: "Character code '%{code}' already exists"
-    no_character: "No Character yet"
