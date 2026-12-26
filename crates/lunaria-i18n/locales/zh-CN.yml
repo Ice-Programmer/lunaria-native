@@ -104,6 +104,12 @@ editor:
       character_code_help: "用于在脚本中快速定位角色的标识"
       character_avatar: "角色头像"
       no_character: "尚未创建角色"
+    create_sprite_set_window:
+      title: "新建立绘组"
+      set_name: "立绘组名称"
+      set_name_placeholder: "例如：制服"
+      set_code: "立绘组 Code"
+      set_code_placeholder: "例如：uniform"
     sprite:
       no_sprite_sets: "还没有立绘组"
       sprite_set_hint: "按服装或姿势分组，再添加表情差分"

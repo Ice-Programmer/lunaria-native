@@ -104,6 +104,12 @@ editor:
       character_code_help: "スクリプト内のキャラをIDで検索"
       character_avatar: "アイコン"
       no_character: "キャラクター未作成"
+    create_sprite_set_window:
+      title: "立ち絵セットの作成"
+      set_name: "セット名"
+      set_name_placeholder: "例：制服"
+      set_code: "セットコード"
+      set_code_placeholder: "例：uniform"
     sprite:
       no_sprite_sets: "立ち絵グループ未作成"
       sprite_set_hint: "衣装やポーズで分けて、表情差分を追加"

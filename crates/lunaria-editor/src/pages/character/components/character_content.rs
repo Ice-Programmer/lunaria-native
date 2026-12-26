@@ -1,6 +1,7 @@
 use crate::pages::character::components::character_sprite_toolbar::CharacterSpriteToolbar;
 use crate::pages::character::view_model::character_sprite_view_model::CharacterSpriteViewModel;
 use crate::pages::character::view_model::character_view_model::CharacterViewModel;
+use crate::pages::character::windows::create_character_sprite_window::CreateCharacterSpriteWindow;
 use crate::pages::character::windows::create_character_window::CreateCharacterWindow;
 use gpui_kit::assets::IconName;
 use gpui_kit::base::v_flex;
@@ -91,7 +92,10 @@ impl CharacterContent {
                 .label(i18n_text!(
                     keys::editor::character_page::sprite::CREATE_SPRITE_SET,
                     "新建立绘组"
-                )),
+                ))
+                .on_click(cx.listener(|_, _, _, cx| {
+                    CreateCharacterSpriteWindow::open(cx);
+                })),
         )
     }
 }
