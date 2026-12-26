@@ -6,8 +6,8 @@ use gpui_kit::base::{h_flex, v_flex};
 use gpui_kit::component::button::{Button, ButtonVariants};
 use gpui_kit::component::form::{Field, Form};
 use gpui_kit::{
-    App, AppContext, Context, Div, Entity, IntoElement, ParentElement, Render, Styled, Window, div,
-    px, size,
+    App, AppContext, Context, Div, Entity, IntoElement, ParentElement, Render, Styled, Window,
+    WindowKind, div, px, size,
 };
 use lunaria_i18n::{i18n_text, keys};
 use lunaria_ui::components::custom_field::CustomField;
@@ -42,6 +42,7 @@ impl CreateCharacterWindow {
                 need_minimizable: false,
                 need_fullscreen: false,
                 need_fps_window: false,
+                kind: WindowKind::Floating,
                 ..Default::default()
             },
             cx,

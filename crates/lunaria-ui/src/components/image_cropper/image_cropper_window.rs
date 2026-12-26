@@ -5,7 +5,7 @@ use crate::components::image_cropper::view_model::image_cropper_view_model::Imag
 use crate::window::custom_window;
 use crate::window::custom_window::WindowConfig;
 use gpui_kit::component::TITLE_BAR_HEIGHT;
-use gpui_kit::{App, AppContext, Context, Pixels, Size, Window, px, size};
+use gpui_kit::{App, AppContext, Context, Pixels, Size, Window, WindowKind, px, size};
 use lunaria_i18n::{i18n_text, keys};
 
 pub(crate) const FOOTER_HEIGHT: Pixels = px(56.);
@@ -64,6 +64,7 @@ pub fn open(crop_state: ImageCropperState, window: &mut Window, cx: &mut Context
             size: window_size,
             need_minimizable: false,
             need_fps_window: false,
+            kind: WindowKind::Floating,
             ..Default::default()
         },
         cx,

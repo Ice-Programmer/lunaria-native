@@ -6,7 +6,7 @@ use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     AnyView, App, AppContext, Bounds, Context, FontWeight, Global, IntoElement, ParentElement,
     Pixels, Render, SharedString, Size, Styled, TitlebarOptions, Window, WindowBounds,
-    WindowHandle, WindowOptions, div, px,
+    WindowHandle, WindowKind, WindowOptions, div, px,
 };
 use lunaria_i18n::{i18n_text, keys};
 use std::any::TypeId;
@@ -20,6 +20,7 @@ pub struct WindowConfig {
     pub need_minimizable: bool,
     pub need_fullscreen: bool,
     pub need_fps_window: bool,
+    pub kind: WindowKind,
 }
 
 impl Default for WindowConfig {
@@ -31,6 +32,7 @@ impl Default for WindowConfig {
             need_minimizable: true,
             need_fullscreen: true,
             need_fps_window: true,
+            kind: WindowKind::Normal,
         }
     }
 }
@@ -156,6 +158,7 @@ pub fn open<K, V>(
             app_owns_titlebar_drag: config.title.is_some(),
             is_minimizable: config.need_minimizable,
             is_resizable: config.need_fullscreen,
+            kind: config.kind,
             ..TitleBar::window_options()
         };
 
