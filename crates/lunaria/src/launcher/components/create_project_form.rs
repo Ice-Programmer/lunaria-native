@@ -15,6 +15,7 @@ use lunaria_ui::components::custom_button::CustomButton;
 use lunaria_ui::components::custom_notification::Notification;
 use lunaria_ui::components::path_picker::PathPicker;
 use lunaria_ui::extensions::focus::FocusExt;
+use lunaria_ui::extensions::input_18n::InputI18nExt;
 use lunaria_ui::extensions::input_validator::Validator;
 use lunaria_ui::extensions::subscribe_input::subscribe_input;
 use lunaria_i18n::{i18n_text, keys};
@@ -44,7 +45,12 @@ impl CreateProjectForm {
 
         let project_directory_input = cx.new(|cx| {
             InputState::new(window, cx)
-                .placeholder("选择项目的父目录")
+                .placeholder_i18n(
+                    keys::launcher::create_content::DIRECTORY_PLACEHOLDER,
+                    "选择项目的父目录",
+                    window,
+                    cx,
+                )
                 .default_value(
                     dirs::document_dir()
                         .or_else(dirs::home_dir)
@@ -92,7 +98,13 @@ impl CreateProjectForm {
         let name = self.project_name_input.read(cx).value().to_string();
 
         let Some(parent_directory) = self.parent_directory(cx) else {
-            window.push_notification(Notification::error("please choose valid directory..."), cx);
+            window.push_notification(
+                Notification::error(i18n_text!(
+                    keys::launcher::create_content::INVALID_DIRECTORY,
+                    "请选择有效的项目目录"
+                )),
+                cx,
+            );
             return;
         };
 

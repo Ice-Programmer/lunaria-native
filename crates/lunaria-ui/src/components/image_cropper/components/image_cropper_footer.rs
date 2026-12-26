@@ -123,7 +123,10 @@ impl Render for ImageCropperFooter {
                         Button::new("crop-change-image")
                             .ghost()
                             .text_color(cx.theme().muted_foreground)
-                            .label("更换图片"),
+                            .label(i18n_text!(
+                                keys::common::image_cropper::CHANGE_IMAGE,
+                                "更换图片"
+                            )),
                     ),
             )
             .child(self.render_zoom_btn_group(cx))

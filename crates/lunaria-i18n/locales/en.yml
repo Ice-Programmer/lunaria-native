@@ -1,10 +1,12 @@
 common:
+  interface_language: "Interface language"
+  quit_lunaria: "Quit Lunaria"
   save: "Save"
   undo: "Undo"
   or: "or"
   unset: "Not set"
   cancel: "Cancel"
-  review: "Review"
+  review: "Browse"
   all: "All"
   modified: "Modified"
   operation: "Operation"
@@ -14,10 +16,12 @@ common:
   paste: "Paste"
   select_all: "Select All"
   image_cropper:
+    change_image: "Change image"
     upload_image: "Upload Image"
     crop_image: "Crop Image"
 
 launcher:
+  title: "Welcome to Lunaria"
   subtitle: "Visual Novel Studio"
   main_button:
     create_project: "Create project"
@@ -26,15 +30,20 @@ launcher:
     guide: "User Guide"
     feedback: "Report Issue"
   recent_content:
+    empty_title: "No recent projects"
+    empty_description: "Create or open a project"
     recent_project: "Recent Projects"
     search_project: "Search projects"
   project_action:
     open_in_finder: "open in finder"
     remove_project: "remove project"
   create_content:
+    directory_placeholder: "Choose a parent folder"
+    invalid_directory: "Choose a valid project folder."
+    project_created: "Created project “%{name}”"
     create_project: "New Project"
     project_name: "Project Name"
-    project_directory: "Project Location"
+    project_directory: "Location"
     project_path: "Full Path"
 
 setting:
@@ -74,11 +83,17 @@ setting:
   editor: "Editor"
 
 editor:
+  status_bar: "Status bar"
   menu:
     script: "Script"
     stage: "Stage"
     character: "Character"
   character_page:
+    placeholder:
+      content: "Character content"
+      account: "Account"
+      profile: "Profile"
+      documents: "Documents"
     search_placeholder: "Search Character"
     character_name: "Character Name"
     character_code: "Character Code"
@@ -96,6 +111,9 @@ editor:
 
 
 error:
+  switch_language: "Could not switch languages: %{error}"
+  invalid_path: "Cannot display this path. Choose another location."
+  open_window: "Could not open the window: %{error}"
   character:
     character_name_empty: "Character name is required"
     character_code_empty: "Character code is required"

@@ -8,6 +8,7 @@ use gpui_kit::{
     Pixels, Render, SharedString, Size, Styled, TitlebarOptions, Window, WindowBounds,
     WindowHandle, WindowOptions, div, px,
 };
+use lunaria_i18n::{i18n_text, keys};
 use std::any::TypeId;
 use std::collections::HashMap;
 use std::hash::Hash;
@@ -185,7 +186,11 @@ pub fn open<K, V>(
                 if let Some(source_window) = source_window {
                     let _ = source_window.update(cx, |_, window, cx| {
                         window.push_notification(
-                            Notification::error(format!("无法打开窗口：{error}")),
+                            Notification::error(i18n_text!(
+                                keys::error::OPEN_WINDOW,
+                                "无法打开窗口：%{error}",
+                                error = error
+                            )),
                             cx,
                         );
                     });

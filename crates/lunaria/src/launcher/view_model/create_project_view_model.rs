@@ -3,6 +3,7 @@ use std::path::PathBuf;
 use gpui_kit::component::WindowExt;
 use gpui_kit::{Context, Entity, EventEmitter, Subscription, Window};
 use lunaria_core::project::{Project, ProjectService};
+use lunaria_i18n::{i18n_text, keys};
 use lunaria_ui::components::custom_notification::Notification;
 
 use lunaria_app::app_services::AppServices;
@@ -39,7 +40,11 @@ impl CreateProjectViewModel {
             let notification = match event {
                 CreateProjectEvent::Started => return,
                 CreateProjectEvent::Created(project) => {
-                    Notification::success(format!("create {} project successfully", project.name()))
+                    Notification::success(i18n_text!(
+                        keys::launcher::create_content::PROJECT_CREATED,
+                        "已创建项目「%{name}」",
+                        name = project.name()
+                    ))
                 }
                 CreateProjectEvent::Failed(error) => Notification::error(error.clone()),
             };

@@ -2,6 +2,7 @@ use super::components::LaunchSidebar;
 use super::router::{LauncherRoute, LauncherRouter};
 use gpui_kit::base::h_flex;
 use gpui_kit::*;
+use lunaria_i18n::{i18n_text, keys};
 use lunaria_ui::window::custom_window;
 use lunaria_ui::window::custom_window::WindowConfig;
 
@@ -50,7 +51,7 @@ impl LaunchWindow {
         custom_window::open(
             (),
             WindowConfig {
-                title: Some("Welcome to Lunaria".into()),
+                title: Some(i18n_text!(keys::launcher::TITLE, "欢迎使用 Lunaria").into()),
                 size: size(px(LAUNCHER_WIDTH), px(LAUNCHER_HEIGHT)),
                 min_size: Some(size(px(LAUNCHER_MIN_WIDTH), px(LAUNCHER_MIN_HEIGHT))),
                 ..Default::default()

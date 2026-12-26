@@ -109,7 +109,13 @@ impl Render for CharacterContent {
         v_flex()
             .size_full()
             .child(self.character_content_toolbar.clone())
-            .child(Placeholder::new("CHARACTER CONTENT").size_full())
+            .child(
+                Placeholder::new(i18n_text!(
+                    keys::editor::character_page::placeholder::CONTENT,
+                    "角色内容"
+                ))
+                .size_full(),
+            )
             .into_any_element()
     }
 }

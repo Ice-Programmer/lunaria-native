@@ -10,8 +10,8 @@ use lunaria_core::settings::language::model::Language;
 use lunaria_core::settings::language::service::LanguageService;
 use lunaria_ui::components::custom_notification::Notification;
 use lunaria_ui::extensions::focus::FocusExt;
-use lunaria_ui::i18n::locale;
 use lunaria_ui::i18n::locale::LocaleState;
+use lunaria_ui::i18n::{i18n_text, keys, locale};
 use lunaria_ui::window::window_root::get_or_insert_overlay;
 use std::time::Duration;
 
@@ -84,7 +84,11 @@ impl LanguageSwitcher {
                     let entity_id = cx.entity_id();
                     cx.with_window(entity_id, |window, cx| {
                         window.push_notification(
-                            Notification::error(format!("switch language error {error}")),
+                            Notification::error(i18n_text!(
+                                keys::error::SWITCH_LANGUAGE,
+                                "无法切换语言：%{error}",
+                                error = error
+                            )),
                             cx,
                         );
                     });
@@ -121,7 +125,7 @@ impl LanguageSwitcher {
                     .pb_2()
                     .text_sm()
                     .font_weight(FontWeight::SEMIBOLD)
-                    .child("界面语言"),
+                    .child(i18n_text!(keys::common::INTERFACE_LANGUAGE, "界面语言")),
             )
             .children(Language::ALL.iter().map(|language| {
                 let selected = language.locale() == selected_language.locale();

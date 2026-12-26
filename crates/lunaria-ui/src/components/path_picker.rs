@@ -105,9 +105,10 @@ impl PathPicker {
 
                     let Some(value) = selected.path().to_str() else {
                         window.push_notification(
-                            Notification::error(
-                                "The selected path cannot be displayed as a single line of text",
-                            ),
+                            Notification::error(i18n_text!(
+                                keys::error::INVALID_PATH,
+                                "无法显示此路径，请选择其他位置"
+                            )),
                             cx,
                         );
                         return;

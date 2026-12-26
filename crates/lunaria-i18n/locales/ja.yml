@@ -1,4 +1,6 @@
 common:
+  interface_language: "表示言語"
+  quit_lunaria: "Lunaria を終了"
   save: "保存"
   undo: "元に戻す"
   or: "か"
@@ -14,10 +16,12 @@ common:
   paste: "貼り付け"
   select_all: "すべて選択"
   image_cropper:
+    change_image: "画像を変更"
     upload_image: "選択"
     crop_image: "画像のトリミング"
 
 launcher:
+  title: "Lunaria へようこそ"
   subtitle: "ノベル制作スタジオ"
   main_button:
     create_project: "新規作成"
@@ -26,12 +30,17 @@ launcher:
     guide: "使い方ガイド"
     feedback: "問題を報告"
   recent_content:
+    empty_title: "履歴はありません"
+    empty_description: "プロジェクトを作成または開く"
     recent_project: "最近のプロジェクト"
     search_project: "プロジェクトを検索"
   project_action:
     open_in_finder: "Finderで表示"
     remove_project: "一覧から削除"
   create_content:
+    directory_placeholder: "親フォルダーを選択"
+    invalid_directory: "有効なフォルダーを選択してください"
+    project_created: "「%{name}」を作成しました"
     create_project: "新規プロジェクト"
     project_name: "名前"
     project_directory: "保存先"
@@ -74,13 +83,19 @@ setting:
   editor: "エディター"
 
 editor:
+  status_bar: "ステータスバー"
   menu:
     script: "シナリオ"
     stage: "ステージ"
     character: "キャラクター"
   character_page:
+    placeholder:
+      content: "キャラクターの内容"
+      account: "アカウント"
+      profile: "プロフィール"
+      documents: "ドキュメント"
     search_placeholder: "キャラを検索"
-    character_name: "キャラ名前"
+    character_name: "キャラ名"
     character_code: "キャラ Code"
     create_character_window:
       title: "キャラを作成"
@@ -97,6 +112,9 @@ editor:
 
 
 error:
+  switch_language: "言語を切り替えられません：%{error}"
+  invalid_path: "パスを表示できません。別の場所を選択してください"
+  open_window: "ウィンドウを開けません：%{error}"
   character:
     character_name_empty: "キャラ名を入力してください"
     character_code_empty: "キャラコードを入力してください"

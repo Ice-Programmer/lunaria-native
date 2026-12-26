@@ -32,13 +32,19 @@ impl ProjectListDelegate {
                 div()
                     .text_lg()
                     .font_weight(FontWeight::SEMIBOLD)
-                    .child("还没有最近项目"),
+                    .child(i18n_text!(
+                        keys::launcher::recent_content::EMPTY_TITLE,
+                        "暂无最近项目"
+                    )),
             )
             .child(
                 div()
                     .text_sm()
                     .text_color(cx.theme().muted_foreground)
-                    .child("新建一个故事，或打开已有的项目文件"),
+                    .child(i18n_text!(
+                        keys::launcher::recent_content::EMPTY_DESCRIPTION,
+                        "新建或打开已有项目"
+                    )),
             )
     }
 }
