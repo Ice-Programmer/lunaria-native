@@ -43,4 +43,15 @@ impl CharacterRepository for LocalRepository {
 
         Ok(exists)
     }
+
+    async fn find_by_id(&self, id: i64) -> Result<Option<Character>> {
+        let project_db = self.project_db().await?;
+
+        let character = model::Entity::find_by_id(id)
+            .one(&project_db.connection)
+            .await?
+            .map(Character::from);
+
+        Ok(character)
+    }
 }

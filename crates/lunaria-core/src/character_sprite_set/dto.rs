@@ -17,13 +17,6 @@ pub struct CreateCharacterSpriteSetDTO {
         custom(validator = Validator::code, message = keys::error::INVALID_CODE)
     )]
     pub sprite_code: String,
-}
 
-impl CreateCharacterSpriteSetDTO {
-    pub fn new(sprite_name: String, sprite_code: String) -> Self {
-        Self {
-            sprite_name,
-            sprite_code,
-        }
-    }
+    pub character_id: i64,
 }

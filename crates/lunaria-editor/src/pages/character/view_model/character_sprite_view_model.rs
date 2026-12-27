@@ -66,7 +66,7 @@ impl CharacterSpriteViewModel {
 
         AppServices::run_future(
             cx,
-            async move { service.list_character_sprite_set(character_id).await },
+            async move { service.list(character_id).await },
             move |vm, result, cx| {
                 // 已切换角色，忽略本次查询结果
                 if vm.character_id != Some(character_id) {

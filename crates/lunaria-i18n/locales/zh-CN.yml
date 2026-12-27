@@ -130,3 +130,4 @@ error:
   invalid_value: "%{field}格式不正确"
   invalid_code: "%{field}仅支持小写英文字母、数字、_ 和 -"
   code_exists: "Code「%{code}」已存在"
+  character_not_found: "角色不存在"

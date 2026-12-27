@@ -38,7 +38,7 @@ impl CharacterService {
         if self.repository.exists_by_code(&dto.character_code).await? {
             bail!(i18n_text!(
                 keys::error::CODE_EXISTS,
-                "角色 Code「%{code}」已存在",
+                "Code「%{code}」已存在",
                 code = dto.character_code,
             ));
         }
@@ -71,5 +71,17 @@ impl CharacterService {
         }
 
         Ok(())
+    }
+
+    pub async fn find_by_id(&self, id: i64) -> Result<Option<CharacterVO>> {
+        let Some(character) = self.repository.find_by_id(id).await? else {
+            return Ok(None);
+        };
+
+        let current_project = self.project_service.current_project().await?;
+
+        let character_vo = CharacterVO::from_character(character, current_project.path());
+
+        Ok(Some(character_vo))
     }
 }

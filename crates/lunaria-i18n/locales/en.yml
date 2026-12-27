@@ -130,3 +130,4 @@ error:
   invalid_value: "Invalid format for %{field}"
   invalid_code: "%{field} allows only a–z, 0–9, _ and -"
   code_exists: "Code '%{code}' already exists"
+  character_not_found: "Character not found"

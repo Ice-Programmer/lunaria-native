@@ -131,3 +131,4 @@ error:
   invalid_value: "%{field}の形式が正しくありません"
   invalid_code: "%{field}には半角英小文字、半角数字、「_」「-」のみ使用できます"
   code_exists: "コード「%{code}」は登録済みです"
+  character_not_found: "キャラが見つかりません"
