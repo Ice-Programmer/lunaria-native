@@ -4140,6 +4140,7 @@ dependencies = [
  "idgen_rs",
  "lunaria-di",
  "lunaria-i18n",
+ "lunaria-macros",
  "serde",
  "tempfile",
  "tokio",

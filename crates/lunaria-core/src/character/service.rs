@@ -37,7 +37,7 @@ impl CharacterService {
 
         if self.repository.exists_by_code(&dto.character_code).await? {
             bail!(i18n_text!(
-                keys::error::character::CHARACTER_CODE_EXISTS,
+                keys::error::CODE_EXISTS,
                 "角色 Code「%{code}」已存在",
                 code = dto.character_code,
             ));

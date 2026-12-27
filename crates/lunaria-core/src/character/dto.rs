@@ -1,8 +1,21 @@
-use anyhow::{Result, bail};
-use lunaria_i18n::{i18n_text, keys};
+use crate::validator::Validator;
+use lunaria_i18n::keys;
+use lunaria_macros::Validate;
 
+#[derive(Validate)]
 pub struct CreateCharacterDTO {
+    #[validate(
+        label = keys::editor::character_page::CHARACTER_NAME,
+        not_blank,
+    )]
     pub character_name: String,
+
+    #[validate(
+        label = keys::editor::character_page::CHARACTER_CODE,
+        not_blank,
+        length(max = 64),
+        custom(validator = Validator::code, message = keys::error::INVALID_CODE)
+    )]
     pub character_code: String,
     pub description: String,
     pub character_avatar: Option<Vec<u8>>,
@@ -21,23 +34,5 @@ impl CreateCharacterDTO {
             description,
             character_avatar,
         }
-    }
-
-    pub fn validate(&self) -> Result<()> {
-        if self.character_name.is_empty() {
-            bail!(i18n_text!(
-                keys::error::character::CHARACTER_NAME_EMPTY,
-                "角色名称不能为空"
-            ))
-        }
-
-        if self.character_code.is_empty() {
-            bail!(i18n_text!(
-                keys::error::character::CHARACTER_CODE_EMPTY,
-                "角色 Code 不能为空"
-            ))
-        }
-
-        Ok(())
     }
 }
