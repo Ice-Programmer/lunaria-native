@@ -2,9 +2,12 @@ use crate::components::custom_notification::Notification;
 use crate::components::image_cropper::image_cropper_state::ImageCropperState;
 use crate::components::image_cropper::image_cropper_window;
 use anyhow::Result;
+use gpui_kit::base::StyledExt;
 use gpui_kit::component::button::Button;
 use gpui_kit::component::{ActiveTheme, Icon, IconName, WindowExt, v_flex};
-use gpui_kit::{Context, IntoElement, ParentElement, Render, Styled, Window, div, px};
+use gpui_kit::{
+    Context, IntoElement, ParentElement, Render, Styled, Window, div, image_cache, px, retain_all,
+};
 use lunaria_i18n::{i18n_text, keys};
 use rfd::AsyncFileDialog;
 use std::path::{Path, PathBuf};
@@ -117,14 +120,18 @@ impl Render for ImageCropper {
                 ))),
         };
 
-        v_flex().items_center().gap_1().child(
-            Button::new("avatar-entry")
-                .outline()
-                .w(px(width))
-                .h(px(width))
-                .p_0()
-                .on_click(cx.listener(|this, _, window, cx| this.edit(window, cx)))
-                .child(content),
-        )
+        image_cache(retain_all("avatar-preview"))
+            .v_flex()
+            .items_center()
+            .gap_1()
+            .child(
+                Button::new("avatar-entry")
+                    .outline()
+                    .w(px(width))
+                    .h(px(width))
+                    .p_0()
+                    .on_click(cx.listener(|this, _, window, cx| this.edit(window, cx)))
+                    .child(content),
+            )
     }
 }
