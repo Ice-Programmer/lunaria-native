@@ -35,6 +35,20 @@ impl CharacterSpriteSetRepository for LocalRepository {
         Ok(character_sprite_set_list)
     }
 
+    async fn list(&self) -> Result<Vec<CharacterSpriteSet>> {
+        let project_db = self.project_db().await?;
+
+        let character_sprite_set_list = model::Entity::find()
+            .order_by_id_asc()
+            .all(&project_db.connection)
+            .await?
+            .into_iter()
+            .map(CharacterSpriteSet::from)
+            .collect::<Vec<CharacterSpriteSet>>();
+
+        Ok(character_sprite_set_list)
+    }
+
     async fn exists_by_code(&self, character_id: i64, code: &str) -> Result<bool> {
         let project_db = self.project_db().await?;
 

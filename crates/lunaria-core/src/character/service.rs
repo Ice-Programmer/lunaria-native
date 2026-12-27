@@ -1,19 +1,22 @@
 use crate::character::dto::CreateCharacterDTO;
 use crate::character::model::Character;
 use crate::character::repository::CharacterRepository;
-use crate::character::vo::CharacterVO;
+use crate::character::vo::{CharacterSummary, CharacterVO};
+use crate::character_sprite_set::repository::CharacterSpriteSetRepository;
 use crate::image::dto::ImageDTO;
 use crate::image::manager::ImageManager;
 use crate::project::ProjectService;
 use anyhow::{Result, bail};
 use lunaria_di::service;
 use lunaria_i18n::{i18n_text, keys};
+use std::collections::HashMap;
 use std::sync::Arc;
 
 #[derive(Clone)]
 #[service]
 pub struct CharacterService {
     repository: Arc<dyn CharacterRepository>,
+    character_sprite_set_repository: Arc<dyn CharacterSpriteSetRepository>,
     project_service: ProjectService,
     image_manager: ImageManager,
 }
@@ -24,10 +27,30 @@ impl CharacterService {
 
         let character_list = self.repository.list().await?;
 
+        // 获取 sprite map: character_id -> sprite_num
+        let character_sprite_map = self
+            .character_sprite_set_repository
+            .list()
+            .await?
+            .into_iter()
+            .fold(HashMap::<i64, usize>::new(), |mut map, sprite| {
+                *map.entry(sprite.character_id).or_default() += 1;
+                map
+            });
+
         let character_vo_list = character_list
             .into_iter()
-            .map(|character| CharacterVO::from_character(character, current_project.path()))
-            .collect();
+            .map(|character| {
+                let sprite_num = character_sprite_map
+                    .get(&character.id)
+                    .copied()
+                    .unwrap_or(0);
+
+                let summary = CharacterSummary { sprite_num };
+
+                CharacterVO::from_character(character, current_project.path(), summary)
+            })
+            .collect::<Vec<CharacterVO>>();
 
         Ok(character_vo_list)
     }
@@ -80,7 +103,16 @@ impl CharacterService {
 
         let current_project = self.project_service.current_project().await?;
 
-        let character_vo = CharacterVO::from_character(character, current_project.path());
+        let sprite_num = self
+            .character_sprite_set_repository
+            .list_by_character_id(character.id)
+            .await?
+            .len();
+
+        let character_summary = CharacterSummary { sprite_num };
+
+        let character_vo =
+            CharacterVO::from_character(character, current_project.path(), character_summary);
 
         Ok(Some(character_vo))
     }

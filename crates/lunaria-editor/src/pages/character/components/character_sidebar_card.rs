@@ -6,6 +6,7 @@ use gpui_kit::{
     App, Div, FontWeight, IntoElement, ParentElement, Pixels, RenderOnce, Styled, Window, div, px,
 };
 use lunaria_core::character::vo::CharacterVO;
+use lunaria_i18n::{i18n_text, keys};
 
 #[derive(IntoElement)]
 pub struct CharacterSidebarCard {
@@ -41,7 +42,12 @@ impl CharacterSidebarCard {
                 div()
                     .text_xs()
                     .text_color(cx.theme().muted_foreground)
-                    .child("100 套立绘 · 100 个差分"),
+                    .child(i18n_text!(
+                        keys::editor::character_page::sprite::SUMMARY,
+                        "立绘 %{sprite_num} · 差分 %{variant_num}",
+                        sprite_num = self.character.character_summary.sprite_num,
+                        variant_num = 100,
+                    )),
             )
     }
 }

@@ -1,4 +1,4 @@
-use crate::character::service::CharacterService;
+use crate::character::repository::CharacterRepository;
 use crate::character_sprite_set::dto::CreateCharacterSpriteSetDTO;
 use crate::character_sprite_set::model::CharacterSpriteSet;
 use crate::character_sprite_set::repository::CharacterSpriteSetRepository;
@@ -12,7 +12,7 @@ use std::sync::Arc;
 #[service]
 pub struct CharacterSpriteSetService {
     repository: Arc<dyn CharacterSpriteSetRepository>,
-    character_service: CharacterService,
+    character_repository: Arc<dyn CharacterRepository>,
 }
 
 impl CharacterSpriteSetService {
@@ -47,10 +47,9 @@ impl CharacterSpriteSetService {
 
         // 判断角色是否存在
         if self
-            .character_service
-            .find_by_id(dto.character_id)
+            .character_repository
+            .exists_by_id(dto.character_id)
             .await?
-            .is_none()
         {
             bail!(i18n_text!(keys::error::CHARACTER_NOT_FOUND, "角色不存在"));
         }

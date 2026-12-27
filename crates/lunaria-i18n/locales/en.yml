@@ -111,6 +111,7 @@ editor:
       set_code: "Set Code"
       set_code_placeholder: "e.g. uniform"
     sprite:
+      summary: "Sets %{sprite_num} · Variants %{variant_num}"
       no_sprite_sets: "No sprite sets yet"
       sprite_set_hint: "Group sprites by outfit or pose, then add variants"
       create_sprite_set: "Create Sprite Set"

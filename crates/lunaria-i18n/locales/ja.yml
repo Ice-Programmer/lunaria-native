@@ -111,6 +111,7 @@ editor:
       set_code: "セットコード"
       set_code_placeholder: "例：uniform"
     sprite:
+      summary: "立ち絵 %{sprite_num} · 差分 %{variant_num}"
       no_sprite_sets: "立ち絵グループ未作成"
       sprite_set_hint: "衣装やポーズで分けて、表情差分を追加"
       create_sprite_set: "新規作成"

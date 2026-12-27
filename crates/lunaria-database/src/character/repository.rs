@@ -33,11 +33,22 @@ impl CharacterRepository for LocalRepository {
 
         Ok(character_list)
     }
+
     async fn exists_by_code(&self, code: &str) -> Result<bool> {
         let project_db = self.project_db().await?;
 
         let exists = model::Entity::find()
             .filter(model::Column::Code.eq(code))
+            .exists(&project_db.connection)
+            .await?;
+
+        Ok(exists)
+    }
+
+    async fn exists_by_id(&self, id: i64) -> Result<bool> {
+        let project_db = self.project_db().await?;
+
+        let exists = model::Entity::find_by_id(id)
             .exists(&project_db.connection)
             .await?;
 
