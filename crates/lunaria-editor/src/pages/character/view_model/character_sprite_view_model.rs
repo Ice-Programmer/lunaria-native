@@ -10,6 +10,7 @@ use lunaria_ui::components::custom_notification::Notification;
 #[view_model]
 pub struct CharacterSpriteViewModel {
     sprite_set_list: Vec<CharacterSpriteSetVO>,
+    selected_sprite_set_id: Option<i64>,
     loading: bool,
     creating: bool,
     character_id: Option<i64>,
@@ -23,6 +24,7 @@ impl CharacterSpriteViewModel {
             loading: false,
             creating: false,
             character_id: None,
+            selected_sprite_set_id: None,
             sprite_set_service: AppServices::require_service(cx),
         }
     }
@@ -41,6 +43,32 @@ impl CharacterSpriteViewModel {
 
     pub fn loading(&self) -> bool {
         self.loading
+    }
+
+    pub fn selected_sprite_id(&self) -> i64 {
+        self.selected_sprite_set_id.unwrap_or(0)
+    }
+
+    pub fn selected_index(&self) -> usize {
+        self.sprite_set_list
+            .iter()
+            .position(|set| Some(set.id) == self.selected_sprite_set_id)
+            .unwrap_or(0)
+    }
+
+    pub fn choose_sprite_set(&mut self, index: usize, cx: &mut Context<Self>) {
+        let Some(sprite_set) = self.sprite_set_list.get(index) else {
+            return;
+        };
+
+        // 已经选中，直接返回
+        if self.selected_sprite_set_id == Some(sprite_set.id) {
+            return;
+        }
+
+        // 更新选中的立绘组
+        self.selected_sprite_set_id = Some(sprite_set.id);
+        cx.notify();
     }
 
     pub fn set_character_id(&mut self, character_id: Option<i64>, cx: &mut Context<Self>) {
@@ -125,7 +153,13 @@ impl CharacterSpriteViewModel {
                 vm.loading = false;
 
                 match result {
-                    Ok(sets) => vm.sprite_set_list = sets,
+                    Ok(sets) => {
+                        vm.sprite_set_list = sets;
+                        vm.selected_sprite_set_id = vm
+                            .sprite_set_list
+                            .get(vm.selected_index())
+                            .map(|set| set.id);
+                    }
                     Err(message) => {
                         let entity_id = cx.entity_id();
                         cx.with_window(entity_id, |window, cx| {

@@ -6,7 +6,12 @@ use gpui_kit::component::button::{Button, ButtonVariants};
 use gpui_kit::component::separator::Separator;
 use gpui_kit::component::tab::{Tab, TabBar};
 use gpui_kit::component::{ActiveTheme, Sizable};
-use gpui_kit::{Context, Div, Entity, IntoElement, ParentElement, Render, Styled, Window, div};
+use gpui_kit::prelude::FluentBuilder;
+use gpui_kit::{
+    Context, Div, Entity, FontWeight, InteractiveElement, IntoElement, ParentElement, Render,
+    Styled, Window, div,
+};
+use lunaria_core::character_sprite_set::vo::CharacterSpriteSetVO;
 use lunaria_i18n::{i18n_text, keys};
 
 pub struct CharacterSpriteToolbar {
@@ -18,19 +23,47 @@ impl CharacterSpriteToolbar {
         Self { sprite_view_model }
     }
 
+    fn render_tab(&self, sprite_vo: &CharacterSpriteSetVO, cx: &Context<Self>) -> Tab {
+        let vm = self.sprite_view_model.read(cx);
+
+        Tab::new().group("sprite-tab").child(
+            div()
+                .text_sm()
+                .when_else(
+                    vm.selected_sprite_id() == sprite_vo.id,
+                    |tab| {
+                        tab.font_weight(FontWeight::BOLD)
+                            .text_color(cx.theme().primary)
+                    },
+                    |tab| {
+                        tab.font_weight(FontWeight::NORMAL)
+                            .text_color(cx.theme().muted_foreground)
+                            .group_hover("sprite-tab", |s| s.text_color(cx.theme().foreground))
+                    },
+                )
+                .child(sprite_vo.set_name.clone()),
+        )
+    }
+
     fn render_tabs(&self, cx: &Context<Self>) -> TabBar {
+        let vm = self.sprite_view_model.read(cx);
+
         TabBar::new("character-sprite-toolbar")
             .underline()
             .bg(cx.theme().background)
-            .selected_index(0)
+            .selected_index(vm.selected_index())
             .children(
-                self.sprite_view_model
-                    .read(cx)
-                    .sprite_set_list()
+                vm.sprite_set_list()
                     .iter()
-                    .map(|sprite_set| Tab::new().label(sprite_set.set_name.clone())),
+                    .enumerate()
+                    .map(|(_, sprite_vo)| self.render_tab(sprite_vo, cx)),
             )
-            .last_empty_space(div().hidden()) // 移除默认占位
+            .on_click(cx.listener(|this, index: &usize, _, cx| {
+                this.sprite_view_model.update(cx, |vm, cx| {
+                    vm.choose_sprite_set(*index, cx);
+                });
+            }))
+            .last_empty_space(div().hidden())
             .suffix(
                 Button::new("add-sprite-set")
                     .ghost()
@@ -47,7 +80,7 @@ impl CharacterSpriteToolbar {
             )
     }
 
-    fn render_actions(&self, cx: &Context<Self>) -> Div {
+    fn render_actions(&self, _cx: &Context<Self>) -> Div {
         h_flex()
             .flex_shrink_0()
             .ml_2()
