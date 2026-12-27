@@ -10,6 +10,10 @@
       "radius.lg": 8,
       "shadow": false,
       "colors": {
+        "background": "#FAFAFA",
+        "foreground": "#34383D",
+        "tab.foreground": "#636B74",
+        "status_bar.background": "#F1F2F3",
         "primary.background": "#526D85",
         "ring": "#526D85",
         "primary.foreground": "#FFFFFF",
@@ -47,6 +51,10 @@
       "radius.lg": 8,
       "shadow": false,
       "colors": {
+        "background": "#2B2E33",
+        "foreground": "#E4E7EA",
+        "tab.foreground": "#A5ACB5",
+        "status_bar.background": "#24272B",
         "primary.background": "#9FB5C9",
         "ring": "#9FB5C9",
         "primary.foreground": "#202A34",

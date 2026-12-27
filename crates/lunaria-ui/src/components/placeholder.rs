@@ -29,8 +29,6 @@ impl RenderOnce for Placeholder {
             .flex()
             .items_center()
             .justify_center()
-            .border_1()
-            .border_color(cx.theme().border)
             .bg(cx.theme().muted)
             .text_color(cx.theme().muted_foreground)
             .text_sm()

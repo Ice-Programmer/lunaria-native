@@ -104,6 +104,7 @@ impl Render for CharacterSidebar {
             .pt_4()
             .size_full()
             .border_l_1()
+            .border_r_1()
             .border_color(cx.theme().sidebar_border)
             .bg(cx.theme().sidebar)
             .gap_2()
@@ -204,7 +205,11 @@ impl ListDelegate for CharacterListDelegate {
         )
     }
 
-    fn render_empty(&mut self, _window: &mut Window, _cx: &mut Context<ListState<Self>>) -> impl IntoElement {
+    fn render_empty(
+        &mut self,
+        _window: &mut Window,
+        _cx: &mut Context<ListState<Self>>,
+    ) -> impl IntoElement {
         div()
     }
 
@@ -219,6 +224,4 @@ impl ListDelegate for CharacterListDelegate {
         _cx: &mut Context<ListState<Self>>,
     ) {
     }
-
-
 }
