@@ -93,8 +93,8 @@ impl CharacterContent {
                     keys::editor::character_page::sprite::CREATE_SPRITE_SET,
                     "新建立绘组"
                 ))
-                .on_click(cx.listener(|_, _, _, cx| {
-                    CreateCharacterSpriteWindow::open(cx);
+                .on_click(cx.listener(|this, _, _, cx| {
+                    CreateCharacterSpriteWindow::open(cx, this.sprite_view_model.clone());
                 })),
         )
     }

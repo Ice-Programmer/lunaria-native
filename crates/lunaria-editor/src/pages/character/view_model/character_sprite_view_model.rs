@@ -1,6 +1,7 @@
-use gpui_kit::Context;
 use gpui_kit::component::WindowExt;
+use gpui_kit::{Context, Window};
 use lunaria_app::app_services::AppServices;
+use lunaria_core::character_sprite_set::dto::CreateCharacterSpriteSetDTO;
 use lunaria_core::character_sprite_set::service::CharacterSpriteSetService;
 use lunaria_core::character_sprite_set::vo::CharacterSpriteSetVO;
 use lunaria_macros::view_model;
@@ -10,6 +11,7 @@ use lunaria_ui::components::custom_notification::Notification;
 pub struct CharacterSpriteViewModel {
     sprite_set_list: Vec<CharacterSpriteSetVO>,
     loading: bool,
+    creating: bool,
     character_id: Option<i64>,
     sprite_set_service: CharacterSpriteSetService,
 }
@@ -19,6 +21,7 @@ impl CharacterSpriteViewModel {
         Self {
             sprite_set_list: Vec::new(),
             loading: false,
+            creating: false,
             character_id: None,
             sprite_set_service: AppServices::require_service(cx),
         }
@@ -30,6 +33,10 @@ impl CharacterSpriteViewModel {
 
     pub fn get_sprite_total(&self) -> usize {
         self.sprite_set_list.len()
+    }
+
+    pub fn get_character_id(&self) -> Option<i64> {
+        self.character_id
     }
 
     pub fn loading(&self) -> bool {
@@ -47,6 +54,48 @@ impl CharacterSpriteViewModel {
         cx.notify();
 
         self.list_sprite_set(cx);
+    }
+
+    pub fn create_character_sprite_set(
+        &mut self,
+        dto: CreateCharacterSpriteSetDTO,
+        window: &Window,
+        cx: &mut Context<Self>,
+    ) {
+        if self.creating {
+            return;
+        }
+
+        self.creating = true;
+        cx.notify();
+
+        let service = self.sprite_set_service.clone();
+        let window_handle = window.window_handle();
+
+        AppServices::run_future(
+            cx,
+            async move { service.create(dto).await },
+            move |vm, result, cx| {
+                vm.creating = false;
+                cx.notify();
+
+                match result {
+                    Ok(()) => {
+                        vm.list_sprite_set(cx);
+
+                        // 关闭窗口
+                        let _ = window_handle.update(cx, |_, window, _| {
+                            window.remove_window();
+                        });
+                    }
+                    Err(message) => {
+                        let _ = window_handle.update(cx, |_, window, cx| {
+                            window.push_notification(Notification::error(message), cx);
+                        });
+                    }
+                }
+            },
+        )
     }
 
     pub fn list_sprite_set(&mut self, cx: &mut Context<Self>) {

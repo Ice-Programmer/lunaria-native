@@ -1,11 +1,14 @@
+use crate::pages::character::view_model::character_sprite_view_model::CharacterSpriteViewModel;
 use gpui_kit::base::input::InputState;
 use gpui_kit::base::{h_flex, v_flex};
+use gpui_kit::component::Disableable;
 use gpui_kit::component::button::{Button, ButtonVariants};
 use gpui_kit::component::form::{Field, Form};
 use gpui_kit::{
     App, AppContext, Context, Div, Entity, IntoElement, ParentElement, Render, Styled, Window,
     WindowKind, div, px, size,
 };
+use lunaria_core::character_sprite_set::dto::CreateCharacterSpriteSetDTO;
 use lunaria_i18n::{i18n_text, keys};
 use lunaria_ui::components::custom_input::CustomInput;
 use lunaria_ui::extensions::input_18n::InputI18nExt;
@@ -15,10 +18,11 @@ use lunaria_ui::window::custom_window::WindowConfig;
 pub struct CreateCharacterSpriteWindow {
     sprite_name: Entity<InputState>,
     sprite_code: Entity<InputState>,
+    sprite_view_model: Entity<CharacterSpriteViewModel>,
 }
 
 impl CreateCharacterSpriteWindow {
-    pub fn open(cx: &mut App) {
+    pub fn open(cx: &mut App, view_model: Entity<CharacterSpriteViewModel>) {
         custom_window::open(
             (),
             WindowConfig {
@@ -37,11 +41,17 @@ impl CreateCharacterSpriteWindow {
                 ..Default::default()
             },
             cx,
-            move |window, cx| Self::new(window, cx),
+            move |window, cx| Self::new(window, cx, view_model),
         );
     }
 
-    pub fn new(window: &mut Window, cx: &mut Context<Self>) -> Self {
+    pub fn new(
+        window: &mut Window,
+        cx: &mut Context<Self>,
+        view_model: Entity<CharacterSpriteViewModel>,
+    ) -> Self {
+        CharacterSpriteViewModel::subscribe(&view_model, cx);
+
         Self {
             sprite_name: cx.new(|cx| {
                 InputState::new(window, cx).placeholder_i18n(
@@ -59,6 +69,7 @@ impl CreateCharacterSpriteWindow {
                     cx,
                 )
             }),
+            sprite_view_model: view_model,
         }
     }
 
@@ -87,7 +98,7 @@ impl CreateCharacterSpriteWindow {
         )
     }
 
-    fn render_footer(&self, _cx: &mut Context<Self>) -> Div {
+    fn render_footer(&self, cx: &mut Context<Self>) -> Div {
         h_flex()
             .w_full()
             .justify_end()
@@ -101,8 +112,28 @@ impl CreateCharacterSpriteWindow {
             .child(
                 Button::new("submit-create-sprite")
                     .primary()
-                    .label(i18n_text!(keys::common::SAVE, "保存")),
+                    .disabled(self.sprite_view_model.read(cx).loading())
+                    .label(i18n_text!(keys::common::SAVE, "保存"))
+                    .on_click(cx.listener(|this, _, window, cx| {
+                        this.submit(window, cx);
+                    })),
             )
+    }
+
+    fn submit(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(character_id) = self.sprite_view_model.read(cx).get_character_id() else {
+            return;
+        };
+
+        let dto = CreateCharacterSpriteSetDTO {
+            sprite_name: self.sprite_name.read(cx).value().to_string(),
+            sprite_code: self.sprite_code.read(cx).value().to_string(),
+            character_id,
+        };
+
+        self.sprite_view_model.update(cx, |vm, cx| {
+            vm.create_character_sprite_set(dto, window, cx);
+        })
     }
 }
 
