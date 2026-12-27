@@ -39,8 +39,8 @@ impl CharacterContent {
 
         Self {
             character_view_model: view_model,
-            sprite_view_model,
-            character_content_toolbar: cx.new(|_| CharacterSpriteToolbar::new()),
+            sprite_view_model: sprite_view_model.clone(),
+            character_content_toolbar: cx.new(|_| CharacterSpriteToolbar::new(sprite_view_model)),
         }
     }
 
