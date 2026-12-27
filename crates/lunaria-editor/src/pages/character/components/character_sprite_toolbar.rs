@@ -1,7 +1,13 @@
 use crate::pages::character::view_model::character_sprite_view_model::CharacterSpriteViewModel;
-use gpui_kit::component::{ActiveTheme, Sizable};
+use crate::pages::character::windows::create_character_sprite_window::CreateCharacterSpriteWindow;
+use gpui_kit::assets::IconName;
+use gpui_kit::base::h_flex;
+use gpui_kit::component::button::{Button, ButtonVariants};
+use gpui_kit::component::separator::Separator;
 use gpui_kit::component::tab::{Tab, TabBar};
-use gpui_kit::{Context, Entity, IntoElement, Render, Styled, Window};
+use gpui_kit::component::{ActiveTheme, Sizable};
+use gpui_kit::{Context, Div, Entity, IntoElement, ParentElement, Render, Styled, Window, div};
+use lunaria_i18n::{i18n_text, keys};
 
 pub struct CharacterSpriteToolbar {
     sprite_view_model: Entity<CharacterSpriteViewModel>,
@@ -12,25 +18,112 @@ impl CharacterSpriteToolbar {
         Self { sprite_view_model }
     }
 
-    fn render_tabs(&self, cx: &Context<Self>) -> impl Iterator<Item = Tab> {
-        self.sprite_view_model
-            .read(cx)
-            .sprite_set_list()
-            .iter()
-            .map(|sprite_set| Tab::new().label(sprite_set.set_name.clone()))
+    fn render_tabs(&self, cx: &Context<Self>) -> TabBar {
+        TabBar::new("character-sprite-toolbar")
+            .underline()
+            .bg(cx.theme().background)
+            .selected_index(0)
+            .children(
+                self.sprite_view_model
+                    .read(cx)
+                    .sprite_set_list()
+                    .iter()
+                    .map(|sprite_set| Tab::new().label(sprite_set.set_name.clone())),
+            )
+            .last_empty_space(div().hidden()) // 移除默认占位
+            .suffix(
+                Button::new("add-sprite-set")
+                    .ghost()
+                    .ml_2()
+                    .small()
+                    .icon(IconName::Plus)
+                    .tooltip(i18n_text!(
+                        keys::editor::character_page::sprite::CREATE_SPRITE_SET,
+                        "新建立绘组"
+                    ))
+                    .on_click(cx.listener(|this, _, _, cx| {
+                        CreateCharacterSpriteWindow::open(cx, this.sprite_view_model.clone());
+                    })),
+            )
+    }
+
+    fn render_actions(&self, cx: &Context<Self>) -> Div {
+        h_flex()
+            .flex_shrink_0()
+            .ml_2()
+            .gap_1()
+            .child(
+                Button::new("search-variants")
+                    .ghost()
+                    .small()
+                    .icon(IconName::Search)
+                    .tooltip(i18n_text!(
+                        keys::editor::character_page::sprite::SEARCH_VARIANTS,
+                        "搜索差分"
+                    )),
+            )
+            .child(
+                Button::new("grid-view")
+                    .ghost()
+                    .small()
+                    .icon(IconName::LayoutGrid)
+                    .tooltip(i18n_text!(
+                        keys::editor::character_page::sprite::GRID_VIEW,
+                        "列表视图"
+                    )),
+            )
+            .child(
+                Button::new("list-view")
+                    .ghost()
+                    .small()
+                    .icon(IconName::List)
+                    .tooltip(i18n_text!(
+                        keys::editor::character_page::sprite::LIST_VIEW,
+                        "列表视图"
+                    )),
+            )
+            .child(Separator::vertical().h_4().mx_1())
+            .child(
+                Button::new("add-variant")
+                    .small()
+                    .primary()
+                    .icon(IconName::Plus)
+                    .label(i18n_text!(
+                        keys::editor::character_page::sprite::ADD_VARIANT,
+                        "添加差分"
+                    )),
+            )
+            .child(
+                Button::new("more-actions")
+                    .ghost()
+                    .small()
+                    .icon(IconName::Ellipsis)
+                    .tooltip(i18n_text!(
+                        keys::editor::character_page::sprite::MORE_ACTIONS,
+                        "更多操作"
+                    )),
+            )
     }
 }
 
 impl Render for CharacterSpriteToolbar {
     fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        TabBar::new("character-sprite-toolbar")
-            .underline()
-            .small()
-            .w_full()
-            .flex_shrink_0()
-            .bg(cx.theme().background)
+        h_flex()
+            .relative()
             .pl_4()
-            .selected_index(0)
-            .children(self.render_tabs(cx))
+            .pr_2()
+            .w_full()
+            .min_w_0()
+            .child(
+                div()
+                    .absolute()
+                    .inset_0()
+                    .border_b_1()
+                    .border_color(cx.theme().border),
+            )
+            .bg(cx.theme().background)
+            .child(self.render_tabs(cx))
+            .child(div().flex_1())
+            .child(self.render_actions(cx))
     }
 }

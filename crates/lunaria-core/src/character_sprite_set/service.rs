@@ -46,7 +46,7 @@ impl CharacterSpriteSetService {
         }
 
         // 判断角色是否存在
-        if self
+        if !self
             .character_repository
             .exists_by_id(dto.character_id)
             .await?

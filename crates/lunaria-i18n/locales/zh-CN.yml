@@ -111,6 +111,11 @@ editor:
       set_code: "立绘组 Code"
       set_code_placeholder: "例如：uniform"
     sprite:
+      search_variants: "搜索差分"
+      grid_view: "网格视图"
+      list_view: "列表视图"
+      add_variant: "添加差分"
+      more_actions: "更多操作"
       summary: "立绘 %{sprite_num} · 差分 %{variant_num}"
       no_sprite_sets: "还没有立绘组"
       sprite_set_hint: "按服装或姿势分组，再添加表情差分"
