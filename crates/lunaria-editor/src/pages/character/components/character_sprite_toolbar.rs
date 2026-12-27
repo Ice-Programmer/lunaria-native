@@ -30,7 +30,7 @@ impl CharacterSpriteToolbar {
             div()
                 .text_sm()
                 .when_else(
-                    vm.selected_sprite_id() == sprite_vo.id,
+                    vm.selected_sprite_set().id == sprite_vo.id,
                     |tab| {
                         tab.font_weight(FontWeight::BOLD)
                             .text_color(cx.theme().primary)

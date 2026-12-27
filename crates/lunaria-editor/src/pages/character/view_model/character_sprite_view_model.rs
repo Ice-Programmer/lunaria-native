@@ -45,15 +45,15 @@ impl CharacterSpriteViewModel {
         self.loading
     }
 
-    pub fn selected_sprite_id(&self) -> i64 {
-        self.selected_sprite_set_id.unwrap_or(0)
-    }
-
     pub fn selected_index(&self) -> usize {
         self.sprite_set_list
             .iter()
             .position(|set| Some(set.id) == self.selected_sprite_set_id)
             .unwrap_or(0)
+    }
+
+    pub fn selected_sprite_set(&self) -> &CharacterSpriteSetVO {
+        &self.sprite_set_list[self.selected_index()]
     }
 
     pub fn choose_sprite_set(&mut self, index: usize, cx: &mut Context<Self>) {

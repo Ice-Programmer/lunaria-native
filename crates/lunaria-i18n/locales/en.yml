@@ -118,6 +118,7 @@ editor:
       more_actions: "More actions"
       summary: "Sets %{sprite_num} · Variants %{variant_num}"
       no_sprite_sets: "No sprite sets yet"
+      no_variants: "No variants in “%{set_name}” yet"
       sprite_set_hint: "Group sprites by outfit or pose, then add variants"
       create_sprite_set: "Create Sprite Set"
 

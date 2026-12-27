@@ -13,7 +13,6 @@ use gpui_kit::{
 use lunaria_assets::images;
 use lunaria_i18n::{i18n_text, keys};
 use lunaria_ui::components::empty_state::EmptyState;
-use lunaria_ui::components::placeholder::Placeholder;
 
 pub struct CharacterContent {
     character_view_model: Entity<CharacterViewModel>,
@@ -98,6 +97,31 @@ impl CharacterContent {
                 })),
         )
     }
+
+    pub fn render_variant_empty(&self, cx: &Context<Self>) -> impl IntoElement {
+        let sprite = self.sprite_view_model.read(cx).selected_sprite_set();
+        EmptyState::new(i18n_text!(
+            keys::editor::character_page::sprite::NO_VARIANTS,
+            "「%{set_name}」组还没有差分",
+            set_name = sprite.set_name,
+        ))
+        .illustration(
+            svg()
+                .data(images::CHARACTER_VARIANT_EMPTY)
+                .w(px(85.))
+                .h(px(93.))
+                .text_color(cx.theme().primary),
+        )
+        .action(
+            Button::new("empty-add-variant")
+                .primary()
+                .icon(IconName::Plus)
+                .label(i18n_text!(
+                    keys::editor::character_page::sprite::ADD_VARIANT,
+                    "添加差分"
+                )),
+        )
+    }
 }
 
 impl Render for CharacterContent {
@@ -113,13 +137,7 @@ impl Render for CharacterContent {
         v_flex()
             .size_full()
             .child(self.character_content_toolbar.clone())
-            .child(
-                Placeholder::new(i18n_text!(
-                    keys::editor::character_page::placeholder::CONTENT,
-                    "角色内容"
-                ))
-                .size_full(),
-            )
+            .child(self.render_variant_empty(cx).into_any_element())
             .into_any_element()
     }
 }

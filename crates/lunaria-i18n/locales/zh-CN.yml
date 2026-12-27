@@ -118,6 +118,7 @@ editor:
       more_actions: "更多操作"
       summary: "立绘 %{sprite_num} · 差分 %{variant_num}"
       no_sprite_sets: "还没有立绘组"
+      no_variants: "「%{set_name}」组还没有差分"
       sprite_set_hint: "按服装或姿势分组，再添加表情差分"
       create_sprite_set: "新建立绘组"
 
