@@ -2,12 +2,9 @@ use crate::components::custom_notification::Notification;
 use crate::components::image_cropper::image_cropper_state::ImageCropperState;
 use crate::components::image_cropper::image_cropper_window;
 use anyhow::Result;
-use gpui_kit::base::StyledExt;
 use gpui_kit::component::button::Button;
 use gpui_kit::component::{ActiveTheme, Icon, IconName, WindowExt, v_flex};
-use gpui_kit::{
-    Context, IntoElement, ParentElement, Render, Styled, Window, div, image_cache, px, retain_all,
-};
+use gpui_kit::{Context, IntoElement, ParentElement, Render, Styled, Window, div, px};
 use lunaria_i18n::{i18n_text, keys};
 use rfd::AsyncFileDialog;
 use std::path::{Path, PathBuf};
@@ -87,7 +84,23 @@ impl ImageCropper {
     }
 
     pub fn confirm_crop(&mut self, crop: ImageCropperState, cx: &mut Context<Self>) {
-        self.confirmed_crop_state = Some(crop);
+        let preview_id = crop.preview.id;
+
+        if let Some(previous) = self.confirmed_crop_state.replace(crop) {
+            // 重新裁剪同一张图时复用预览，换图时释放旧纹理
+            if previous.preview.id != preview_id {
+                cx.drop_image(previous.preview, None);
+            }
+        } else {
+            // 首次确认时注册一次，组件销毁时释放当前预览
+            cx.on_release(|this, cx| {
+                if let Some(crop) = this.confirmed_crop_state.take() {
+                    cx.drop_image(crop.preview, None);
+                }
+            })
+            .detach();
+        }
+
         cx.notify();
     }
 
@@ -120,18 +133,14 @@ impl Render for ImageCropper {
                 ))),
         };
 
-        image_cache(retain_all("avatar-preview"))
-            .v_flex()
-            .items_center()
-            .gap_1()
-            .child(
-                Button::new("avatar-entry")
-                    .outline()
-                    .w(px(width))
-                    .h(px(width))
-                    .p_0()
-                    .on_click(cx.listener(|this, _, window, cx| this.edit(window, cx)))
-                    .child(content),
-            )
+        v_flex().items_center().gap_1().child(
+            Button::new("avatar-entry")
+                .outline()
+                .w(px(width))
+                .h(px(width))
+                .p_0()
+                .on_click(cx.listener(|this, _, window, cx| this.edit(window, cx)))
+                .child(content),
+        )
     }
 }

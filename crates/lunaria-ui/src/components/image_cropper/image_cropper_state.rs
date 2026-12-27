@@ -1,7 +1,7 @@
 use anyhow::{Result, bail, ensure};
-use gpui_kit::{Img, ObjectFit, Styled, StyledImage, img, px};
+use gpui_kit::{Img, ObjectFit, RenderImage, Styled, StyledImage, img, px};
 use image::imageops::FilterType;
-use image::{DynamicImage, ImageDecoder, ImageFormat, ImageReader};
+use image::{DynamicImage, Frame, ImageDecoder, ImageFormat, ImageReader};
 use std::io::Cursor;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
@@ -9,7 +9,10 @@ use std::sync::Arc;
 #[derive(Clone)]
 pub struct ImageCropperState {
     pub path: PathBuf,
+    // 原图用于裁剪和导出
     image: Arc<DynamicImage>,
+    // 裁剪区、缩略图和头像共用一张预览图
+    pub(super) preview: Arc<RenderImage>,
     // cropper width & height
     pub ratio: (u32, u32),
     pub center: (f32, f32),
@@ -19,6 +22,7 @@ pub struct ImageCropperState {
 /// 图片处理
 impl ImageCropperState {
     const OUTPUT_EDGE: f32 = 512.;
+    const MAX_PREVIEW_EDGE: u32 = 2048;
 
     pub fn new(path: &Path, ratio: (u32, u32)) -> Result<Self> {
         let (rw, rh) = ratio;
@@ -35,19 +39,42 @@ impl ImageCropperState {
         let mut image = DynamicImage::from_decoder(image_decorder)?;
         image.apply_orientation(orientation);
 
-        if image.width() <= 0 || image.height() <= 0 {
+        if image.width() == 0 || image.height() == 0 {
             bail!("image dimensions must be greater than 0");
         }
 
         let center = (image.width() as f32 / 2., image.height() as f32 / 2.);
+        let preview = Self::create_preview(&image);
 
         Ok(Self {
             path: path.to_path_buf(),
             image: Arc::new(image),
+            preview,
             ratio,
             center,
             zoom: 1.25,
         })
+    }
+
+    /// 只缩小大图，裁剪坐标仍按原图计算
+    fn create_preview(image: &DynamicImage) -> Arc<RenderImage> {
+        let max_edge = Self::MAX_PREVIEW_EDGE;
+        let mut pixels = if image.width().max(image.height()) > max_edge {
+            image.thumbnail(max_edge, max_edge).into_rgba8()
+        } else {
+            image.to_rgba8()
+        };
+
+        // GPUI 使用 BGRA，交换红蓝通道
+        for pixel in pixels.chunks_exact_mut(4) {
+            pixel.swap(0, 2);
+        }
+
+        Arc::new(RenderImage::new([Frame::new(pixels)]))
+    }
+
+    pub(super) fn render_preview(&self) -> Img {
+        img(self.preview.clone()).object_fit(ObjectFit::Fill)
     }
 
     /// 原图的 width & height
@@ -137,13 +164,12 @@ impl ImageCropperState {
         let scale_x = frame.0 / w as f32;
         let scale_y = frame.1 / h as f32;
 
-        img(self.path.clone())
+        self.render_preview()
             .absolute()
             .left(px(left - x as f32 * scale_x))
             .top(px(top - y as f32 * scale_y))
             .w(px(self.image.width() as f32 * scale_x))
             .h(px(self.image.height() as f32 * scale_y))
-            .object_fit(ObjectFit::Fill)
     }
 
     fn cropped_image(&self) -> DynamicImage {

@@ -7,7 +7,7 @@ use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::{
     Canvas, Context, CursorStyle, Div, Entity, Hsla, InteractiveElement, IntoElement, MouseButton,
     MouseDownEvent, MouseMoveEvent, MouseUpEvent, ParentElement, Pixels, Point, Render, Size,
-    Styled, Window, canvas, div, img, px, relative,
+    Styled, Window, canvas, div, px, relative,
 };
 
 #[derive(Clone, Copy)]
@@ -291,7 +291,7 @@ impl ImageCropperArea {
             .h(relative(zoom))
             .when(zoom > 1.0, |image| image.cursor(CursorStyle::OpenHand))
             .bg(cx.theme().background)
-            .child(img(cropper_state.path.clone()).absolute().size_full())
+            .child(cropper_state.render_preview().absolute().size_full())
             .child(self.render_selection(cx))
             .child(self.drag_events(cx))
             .on_mouse_down(
