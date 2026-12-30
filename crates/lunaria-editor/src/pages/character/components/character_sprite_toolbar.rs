@@ -119,7 +119,7 @@ impl CharacterSpriteToolbar {
             .child(
                 Button::new("add-variant")
                     .small()
-                    .primary()
+                    .ghost()
                     .icon(IconName::Plus)
                     .label(i18n_text!(
                         keys::editor::character_page::sprite::ADD_VARIANT,
